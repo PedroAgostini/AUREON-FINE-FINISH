@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+  <url>
+    <loc>https://aureon.escolats.com.br/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+    <image:image><image:loc>https://aureon.escolats.com.br/assets/img/living-room-interior-painting-900.webp</image:loc></image:image>
+    <image:image><image:loc>https://aureon.escolats.com.br/assets/img/exterior-painting-crew-navy-colonial-900.webp</image:loc></image:image>
+    <image:image><image:loc>https://aureon.escolats.com.br/assets/img/cabinet-refinishing-detail-900.webp</image:loc></image:image>
+    <image:image><image:loc>https://aureon.escolats.com.br/assets/img/kitchen-remodeling-navy-island-900.webp</image:loc></image:image>
+    <image:image><image:loc>https://aureon.escolats.com.br/assets/img/white-colonial-exterior-dusk-900.webp</image:loc></image:image>
+    <image:image><image:loc>https://aureon.escolats.com.br/assets/img/kitchen-cabinets-navy-island-900.webp</image:loc></image:image>
+    <image:image><image:loc>https://aureon.escolats.com.br/assets/img/painting-crew-gray-colonial-900.webp</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://aureon.escolats.com.br/assets/video/hero-poster.webp</video:thumbnail_loc>
+      <video:title>Aureon Fine Finish Co. painting projects</video:title>
+      <video:description>Interior and exterior painting projects by Aureon Fine Finish Co. across Greater Boston and the North Shore.</video:description>
+      <video:content_loc>https://aureon.escolats.com.br/assets/video/hero-1080.mp4</video:content_loc>
+      <video:duration>18</video:duration>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://aureon.escolats.com.br/privacy</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://aureon.escolats.com.br/terms</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+</urlset>

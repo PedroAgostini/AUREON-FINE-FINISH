@@ -1,0 +1,12 @@
+# SO
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+*.log
+
+# Biblioteca antiga, substituída por MapLibre
+assets/vendor/leaflet/

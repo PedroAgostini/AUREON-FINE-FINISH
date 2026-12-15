@@ -1,0 +1,22 @@
+/* TEAM */
+  Company: Aureon Fine Finish Co.
+  Owner: Thiago Bonfim
+  Location: Saugus, Massachusetts, USA
+  Contact: contact@aureonusa.com
+  Instagram: @aureonusa
+
+/* SITE */
+  Design and development: Eu Sou TS
+  Site: https://eusouts.com.br
+  From: Brazil
+
+/* THANKS */
+  The homeowners who let Aureon photograph their projects.
+
+/* TECHNOLOGY */
+  Last update: 2026/12/15
+  Language: English
+  Standards: HTML5, CSS3, ES2020, Schema.org
+  Components: MapLibre GL JS, OpenFreeMap, OpenStreetMap data, Web3Forms
+  Fonts: Satoshi, Bodoni Moda
+  Software: Visual Studio Code, FFmpeg, Python

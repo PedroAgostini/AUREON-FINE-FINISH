@@ -1,0 +1,22 @@
+{
+  "name": "Aureon Fine Finish Co.",
+  "short_name": "Aureon",
+  "description": "High-end interior, exterior, cabinet and commercial painting across Greater Boston and the North Shore.",
+  "lang": "en-US",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "minimal-ui",
+  "orientation": "portrait",
+  "background_color": "#060B16",
+  "theme_color": "#060B16",
+  "categories": ["business", "lifestyle"],
+  "icons": [
+    { "src": "/assets/brand/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/brand/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/brand/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Request an estimate", "url": "/#estimate" },
+    { "name": "Call Aureon", "url": "tel:+17818139906" }
+  ]
+}

@@ -1,0 +1,29 @@
+# Aureon Fine Finish Co.
+User-agent: *
+Allow: /
+Disallow: /clean-cache
+Disallow: /404
+
+# AI assistants may read the site. A summary for them lives at /llms.txt
+User-agent: GPTBot
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Google-Extended
+Allow: /
+
+# Aggressive SEO crawlers that add load and no customers
+User-agent: AhrefsBot
+Disallow: /
+User-agent: SemrushBot
+Disallow: /
+User-agent: MJ12bot
+Disallow: /
+User-agent: DotBot
+Disallow: /
+User-agent: Bytespider
+Disallow: /
+
+Sitemap: https://aureon.escolats.com.br/sitemap.xml

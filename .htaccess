@@ -1,0 +1,153 @@
+# Aureon Fine Finish Co. | https://aureon.escolats.com.br
+# Apache 2.4 (mod_rewrite, mod_headers, mod_expires, mod_deflate)
+
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+AddDefaultCharset UTF-8
+ServerSignature Off
+
+# ---------------------------------------------------------------
+# MIME types
+# ---------------------------------------------------------------
+<IfModule mod_mime.c>
+  AddType application/manifest+json  webmanifest
+  AddType image/webp                 webp
+  AddType image/x-icon               ico
+  AddType font/woff2                 woff2
+  AddType video/mp4                  mp4
+  AddType text/vcard                 vcf
+  AddType text/plain                 txt
+  AddCharset utf-8 .html .css .js .txt .xml .webmanifest .vcf
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # -------------------------------------------------------------
+  # HTTPS only, no www
+  # -------------------------------------------------------------
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+
+  # -------------------------------------------------------------
+  # Antispam and abuse
+  # -------------------------------------------------------------
+  # empty user agent
+  RewriteCond %{HTTP_USER_AGENT} ^-?$
+  RewriteRule ^ - [F,L]
+  # aggressive scrapers and vulnerability scanners
+  RewriteCond %{HTTP_USER_AGENT} (ahrefsbot|semrushbot|mj12bot|dotbot|blexbot|petalbot|bytespider|dataforseobot|serpstatbot|megaindex|seekport|zgrab|masscan|nikto|sqlmap|nmap|wpscan|python-requests|go-http-client|libwww-perl) [NC]
+  RewriteRule ^ - [F,L]
+  # referrer spam
+  RewriteCond %{HTTP_REFERER} (semalt|buttons-for-website|darodar|ilovevitaly|priceg|best-seo-offer|free-share-buttons|traffic2money|bestwebsitesawards) [NC]
+  RewriteRule ^ - [F,L]
+  # static site: nothing here accepts writes (the form posts to Web3Forms, not to this server)
+  RewriteCond %{REQUEST_METHOD} ^(POST|PUT|DELETE|PATCH|TRACE|TRACK)$
+  RewriteRule ^ - [F,L]
+  # exploit probes
+  RewriteRule ^(wp-admin|wp-login|wp-content|wp-includes|xmlrpc\.php|phpmyadmin|cgi-bin|\.env|\.git|vendor/phpunit) - [F,L,NC]
+  RewriteRule \.(php|asp|aspx|jsp|cgi|sql|bak|old|log|ini|sh)$ - [F,L,NC]
+
+  # -------------------------------------------------------------
+  # Clean URLs: no .html ever shows in the address bar
+  # -------------------------------------------------------------
+  # /index.html and /index -> /
+  RewriteCond %{THE_REQUEST} \s/+index(\.html)?[\s?] [NC]
+  RewriteRule ^ / [R=301,L]
+  # /page.html -> /page
+  RewriteCond %{THE_REQUEST} \s/+([^\s?]+?)\.html[\s?] [NC]
+  RewriteRule ^ /%1 [R=301,L,NE]
+  # /page/ -> /page (only when page.html exists)
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+  RewriteRule ^(.+)/$ /$1 [R=301,L]
+  # serve /page from page.html
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+  RewriteRule ^([^.]+)$ $1.html [L]
+
+  # friendly aliases
+  RewriteRule ^(card|links|contact-card|cartao)/?$ /redirect [R=301,L,NC]
+  RewriteRule ^(terms-of-use|terms-and-conditions)/?$ /terms [R=301,L,NC]
+  RewriteRule ^privacy-policy/?$ /privacy [R=301,L,NC]
+</IfModule>
+
+ErrorDocument 403 /404.html
+ErrorDocument 404 /404.html
+
+# ---------------------------------------------------------------
+# Private files
+# ---------------------------------------------------------------
+<FilesMatch "(^\.|\.(md|bak|config|dist|lock|log|sql|sh|py)$)">
+  Require all denied
+</FilesMatch>
+
+# ---------------------------------------------------------------
+# Security headers
+# ---------------------------------------------------------------
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  # Map tiles, fonts and sprites: tiles.openfreemap.org. Form: api.web3forms.com. MapLibre runs its worker from a blob.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org; font-src 'self' data:; connect-src 'self' https://api.web3forms.com https://tiles.openfreemap.org; worker-src 'self' blob:; child-src blob:; media-src 'self'; frame-ancestors 'self'; form-action 'self' https://api.web3forms.com; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+  Header unset X-Powered-By
+
+  # /clean-cache: the browser drops everything it stored for this site
+  <If "%{REQUEST_URI} =~ m#^/clean-cache#">
+    Header always set Clear-Site-Data "\"cache\", \"storage\""
+    Header always set Cache-Control "no-store"
+  </If>
+</IfModule>
+
+# ---------------------------------------------------------------
+# Caching
+# HTML always revalidates. CSS and JS are linked with ?v=YYYYMMDD,
+# so they cache for a year: bump the version on every deploy.
+# ---------------------------------------------------------------
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault                           "access plus 1 month"
+  ExpiresByType text/html                  "access plus 0 seconds"
+  ExpiresByType application/xml            "access plus 1 hour"
+  ExpiresByType text/xml                   "access plus 1 hour"
+  ExpiresByType text/plain                 "access plus 1 day"
+  ExpiresByType application/manifest+json  "access plus 1 week"
+  ExpiresByType text/css                   "access plus 1 year"
+  ExpiresByType application/javascript     "access plus 1 year"
+  ExpiresByType text/javascript            "access plus 1 year"
+  ExpiresByType image/webp                 "access plus 1 year"
+  ExpiresByType image/png                  "access plus 1 year"
+  ExpiresByType image/jpeg                 "access plus 1 year"
+  ExpiresByType image/svg+xml              "access plus 1 year"
+  ExpiresByType image/x-icon               "access plus 1 month"
+  ExpiresByType font/woff2                 "access plus 1 year"
+  ExpiresByType video/mp4                  "access plus 1 year"
+</IfModule>
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\.(css|js|webp|png|jpe?g|svg|woff2|mp4)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>
+FileETag MTime Size
+
+# ---------------------------------------------------------------
+# Compression
+# ---------------------------------------------------------------
+<IfModule mod_brotli.c>
+  AddOutputFilterByType BROTLI_COMPRESS text/html text/css text/plain text/xml application/javascript text/javascript application/json application/manifest+json application/xml image/svg+xml image/x-icon text/vcard
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/javascript text/javascript application/json application/manifest+json application/xml image/svg+xml image/x-icon text/vcard
+</IfModule>
