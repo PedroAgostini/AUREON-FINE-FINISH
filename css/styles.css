@@ -853,3 +853,22 @@ body::after{content:"";position:fixed;inset:0;z-index:150;pointer-events:none;op
 }
 .footer__legal{display:flex;gap:6px 20px;flex-wrap:wrap}
 .footer__legal a{color:var(--muted)}
+
+/* Gallery on phones and tablets: larger photos, mouse drag on narrow windows */
+@media (max-width:899px){
+  .gal__sticky{gap:28px}
+  .gal__viewport{--fh:min(112vw,520px)}
+  .gal__item,.gal__item--wide{width:82vw}
+  .gal__cta{width:82vw}
+}
+@media (min-width:600px) and (max-width:899px){
+  .gal__viewport{--fh:min(62vw,520px)}
+  .gal__item{width:calc(var(--fh)*.75)}
+  .gal__item--wide{width:calc(var(--fh)*1.3333)}
+  .gal__cta{width:calc(var(--fh)*.95)}
+}
+@media (pointer:coarse){.gal__viewport:focus-visible{outline:none}}
+.gal__viewport img{-webkit-user-drag:none;user-select:none}
+@media (pointer:fine){[data-gallery]:not(.gal--pinned) .gal__viewport{cursor:grab}}
+.gal__viewport.is-dragging{cursor:grabbing;scroll-snap-type:none}
+.gal__viewport.is-dragging a{pointer-events:none}

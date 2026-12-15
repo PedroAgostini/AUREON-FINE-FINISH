@@ -441,6 +441,44 @@
     wide.addEventListener?.('change', galMeasure);
     addEventListener('load', galMeasure);
     document.fonts?.ready.then(galMeasure);
+    /* mouse drag on narrow windows: a native swipe row does not scroll with a mouse */
+    let drag = null;
+    galView.addEventListener('pointerdown', (e) => {
+      if (galPinned || e.pointerType !== 'mouse' || e.button !== 0) return;
+      drag = { x: e.clientX, left: galView.scrollLeft, moved: false, id: e.pointerId };
+    });
+    galView.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) < 6) return;
+      if (!drag.moved) {
+        drag.moved = true;
+        try { galView.setPointerCapture(drag.id); } catch {}
+        galView.classList.add('is-dragging');
+      }
+      galView.scrollLeft = drag.left - dx;
+    });
+    const dragEnd = () => {
+      if (!drag) return;
+      const moved = drag.moved;
+      drag = null;
+      if (!moved) return;
+      const edge = parseFloat(getComputedStyle(galView).scrollPaddingLeft) || 0;
+      const at = galView.scrollLeft + edge;
+      let target = 0, best = Infinity;
+      [...galTrack.children].forEach((el) => {
+        const d = Math.abs(el.offsetLeft - at);
+        if (d < best) { best = d; target = el.offsetLeft - edge; }
+      });
+      galView.scrollTo({ left: target, behavior: 'smooth' });
+      setTimeout(() => galView.classList.remove('is-dragging'), 450);
+      galView.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); }, { capture: true, once: true });
+      setTimeout(() => galView.dispatchEvent(new Event('click')), 0);
+    };
+    galView.addEventListener('pointerup', dragEnd);
+    galView.addEventListener('pointercancel', dragEnd);
+    galView.addEventListener('dragstart', (e) => e.preventDefault());
+
     /* keyboard: focusing the CTA scrolls the page to the spot where it is on screen */
     galTrack.addEventListener('focusin', (e) => {
       if (!galPinned || !galDist) return;
