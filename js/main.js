@@ -470,7 +470,7 @@
         const d = Math.abs(el.offsetLeft - at);
         if (d < best) { best = d; target = el.offsetLeft - edge; }
       });
-      galView.scrollTo({ left: target, behavior: 'smooth' });
+      if (!galView.classList.contains('is-looping')) galView.scrollTo({ left: target, behavior: 'smooth' });
       setTimeout(() => galView.classList.remove('is-dragging'), 450);
       galView.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); }, { capture: true, once: true });
       setTimeout(() => galView.dispatchEvent(new Event('click')), 0);
@@ -480,7 +480,8 @@
     galView.addEventListener('dragstart', (e) => e.preventDefault());
 
     /* phones and narrow windows: endless row that drifts on its own and wraps without a seam.
-       Two hidden copies of the set sit after the originals; the view stays in the middle copy. */
+       Two hidden copies of the set follow the originals. The drift is a compositor animation
+       of the track (smooth, sub-pixel); swipes use native scrolling on top of it. */
     if (!reduce) {
       const originals = [...galTrack.children];
       for (let k = 0; k < 2; k++) originals.forEach((el) => {
@@ -492,48 +493,55 @@
         galTrack.appendChild(c);
       });
       const firstClone = galTrack.children[originals.length];
-      let setW = 0, pos = 0, userAt = 0, touching = false, seen = false, last = 0;
+      const SPEED = 34; /* px per second */
+      let setW = 0, anim = null, touching = false, seen = false, resumeT = 0;
+      const canRun = () => anim && seen && !touching && !drag && !galPinned;
       const loopMeasure = () => {
         galView.classList.toggle('is-looping', !galPinned);
-        if (galPinned) return;
-        setW = firstClone.offsetLeft - originals[0].offsetLeft;
-        if (pos < setW * 0.5 || pos >= setW * 1.5) pos = setW;
-        galView.scrollLeft = pos;
+        if (galPinned) { anim?.cancel(); anim = null; return; }
+        const w = firstClone.offsetLeft - originals[0].offsetLeft;
+        if (!w || (w === setW && anim)) return;
+        const progress = anim ? (anim.currentTime % anim.effect.getTiming().duration) / anim.effect.getTiming().duration : 0;
+        anim?.cancel();
+        setW = w;
+        galView.scrollLeft = setW;
+        anim = galTrack.animate(
+          [{ transform: 'translate3d(0,0,0)' }, { transform: `translate3d(${-setW}px,0,0)` }],
+          { duration: (setW / SPEED) * 1000, iterations: Infinity, easing: 'linear' }
+        );
+        anim.currentTime = progress * (setW / SPEED) * 1000;
+        if (!canRun()) anim.pause();
       };
+      /* keep the native scroll inside the middle copy; the jump is invisible because the copies match */
       const rewrap = () => {
         if (galPinned || !setW || touching) return;
-        let x = galView.scrollLeft;
-        if (x >= setW * 1.5) x -= setW;
-        else if (x < setW * 0.5) x += setW;
-        else return;
-        galView.scrollLeft = pos = x;
+        const x = galView.scrollLeft;
+        if (x >= setW * 1.5) galView.scrollLeft = x - setW;
+        else if (x < setW * 0.5) galView.scrollLeft = x + setW;
       };
-      const hold = () => { userAt = performance.now(); };
-      galView.addEventListener('touchstart', () => { touching = true; hold(); }, { passive: true });
-      galView.addEventListener('touchend', () => { touching = false; hold(); }, { passive: true });
-      galView.addEventListener('touchcancel', () => { touching = false; hold(); }, { passive: true });
-      galView.addEventListener('wheel', hold, { passive: true });
-      galView.addEventListener('pointerdown', hold);
-      galView.addEventListener('pointerup', hold);
-      galView.addEventListener('focusin', hold);
+      const pause = () => { clearTimeout(resumeT); anim?.pause(); };
+      const resume = (wait = 2000) => {
+        clearTimeout(resumeT);
+        resumeT = setTimeout(() => { if (canRun()) anim.play(); }, wait);
+      };
+      galView.addEventListener('touchstart', () => { touching = true; pause(); }, { passive: true });
+      galView.addEventListener('touchend', () => { touching = false; resume(); }, { passive: true });
+      galView.addEventListener('touchcancel', () => { touching = false; resume(); }, { passive: true });
+      galView.addEventListener('wheel', () => { pause(); resume(); }, { passive: true });
+      galView.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') pause(); });
+      galView.addEventListener('pointerup', (e) => { if (e.pointerType === 'mouse') resume(); });
+      galView.addEventListener('focusin', pause);
+      galView.addEventListener('focusout', () => resume());
       let settle = 0;
       galView.addEventListener('scroll', () => { clearTimeout(settle); settle = setTimeout(rewrap, 140); }, { passive: true });
-      new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(galView);
-      const drift = (t) => {
-        requestAnimationFrame(drift);
-        const dt = Math.min(64, t - (last || t));
-        last = t;
-        if (galPinned || !seen || !setW) return;
-        if (touching || drag || t - userAt < 2200) { pos = galView.scrollLeft; return; }
-        pos += dt * 0.032; /* about 32px per second */
-        if (pos >= setW * 1.5) pos -= setW;
-        galView.scrollLeft = pos;
-      };
+      new IntersectionObserver(([e]) => {
+        seen = e.isIntersecting;
+        if (seen) resume(400); else pause();
+      }).observe(galView);
       loopMeasure();
       addEventListener('resize', loopMeasure);
       wide.addEventListener?.('change', loopMeasure);
       addEventListener('load', loopMeasure);
-      requestAnimationFrame(drift);
     }
 
     /* keyboard: focusing the CTA scrolls the page to the spot where it is on screen */
