@@ -872,3 +872,5 @@ body::after{content:"";position:fixed;inset:0;z-index:150;pointer-events:none;op
 @media (pointer:fine){[data-gallery]:not(.gal--pinned) .gal__viewport{cursor:grab}}
 .gal__viewport.is-dragging{cursor:grabbing;scroll-snap-type:none}
 .gal__viewport.is-dragging a{pointer-events:none}
+.gal__viewport.is-looping{scroll-snap-type:none}
+.gal--pinned .gal__clone{display:none}
