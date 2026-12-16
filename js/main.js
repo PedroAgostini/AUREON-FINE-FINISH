@@ -131,9 +131,9 @@
     : { top: 36, bottom: 70, left: 28, right: 28 });
 
   /* brand restyle of the OpenFreeMap "dark" style, layer by layer */
-  const C = { land: '#0B1630', water: '#050B18', green: '#0E1B38', town: '#0F1D3B', bldg: '#112244',
-    road: '#11203F', roadHi: '#14264A', motor: '#1A2F5A', rail: '#0F1D3B', line: '#22345A',
-    label: '#8C9AB5', labelHi: '#C3CBDA', halo: '#0B1630' };
+  const C = { land: '#171717', water: '#0B0B0B', green: '#1C1C1C', town: '#1E1E1E', bldg: '#232323',
+    road: '#212121', roadHi: '#272727', motor: '#303030', rail: '#1E1E1E', line: '#353535',
+    label: '#999999', labelHi: '#CACACA', halo: '#171717' };
   const restyle = () => {
     const set = (id, prop, val) => { if (map.getLayer(id)) try { map.setPaintProperty(id, prop, val); } catch {} };
     const hide = (id) => { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none'); };
@@ -203,12 +203,12 @@
     map.on('style.load', () => {
       restyle();
       map.addSource('reach', { type: 'geojson', data: ring(lngLat(HQ), 42) });
-      map.addLayer({ id: 'reach-fill', type: 'fill', source: 'reach', paint: { 'fill-color': '#E2B23C', 'fill-opacity': 0.04 } });
-      map.addLayer({ id: 'reach-line', type: 'line', source: 'reach', paint: { 'line-color': '#E2B23C', 'line-opacity': 0.55, 'line-width': 1.2, 'line-dasharray': [1, 3] } });
+      map.addLayer({ id: 'reach-fill', type: 'fill', source: 'reach', paint: { 'fill-color': '#D4A84B', 'fill-opacity': 0.04 } });
+      map.addLayer({ id: 'reach-line', type: 'line', source: 'reach', paint: { 'line-color': '#D4A84B', 'line-opacity': 0.55, 'line-width': 1.2, 'line-dasharray': [1, 3] } });
       map.addSource('routes', { type: 'geojson', data: { type: 'FeatureCollection', features: Object.keys(TOWNS).filter((n) => n !== HQ).map((n) => ({
         type: 'Feature', properties: { town: n }, geometry: { type: 'LineString', coordinates: [lngLat(HQ), lngLat(n)] } })) } });
       map.addLayer({ id: 'routes', type: 'line', source: 'routes', layout: { 'line-cap': 'round' },
-        paint: { 'line-color': '#E2B23C', 'line-width': 1.3, 'line-opacity': 0, 'line-opacity-transition': { duration: 900 } } });
+        paint: { 'line-color': '#D4A84B', 'line-width': 1.3, 'line-opacity': 0, 'line-opacity-transition': { duration: 900 } } });
       requestAnimationFrame(() => map.setPaintProperty('routes', 'line-opacity', 0.55));
       map.fitBounds(allBounds, { padding: pad(), pitch: 38, bearing: -12, duration: 0 });
     });
