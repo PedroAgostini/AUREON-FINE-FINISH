@@ -78,14 +78,39 @@ if (video) {
   else video.play?.().catch(() => {});
 }
 
+/* ---------------- entrance ---------------- */
+/* The hero opens from a framed window while the footage settles, the header drops in
+   and the headline lines rise out of their masks. On the first visit of a session it
+   follows the loader, where the mark draws itself (CSS, see .intro). */
+function heroIn() {
+  if (!hasGsap || reduce) return;
+  gsap.timeline({ defaults: { ease: 'expo.out' } })
+    .fromTo('[data-hero-media]', { clipPath: 'inset(9% 7% 9% 7%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'expo.inOut', clearProps: 'clipPath' }, 0)
+    .from('.hero__video', { scale: 1.28, duration: 2.2 }, 0)
+    .from('.hero__frame', { opacity: 0, scale: 1.04, duration: 1.6 }, 0.6)
+    .from('.hdr', { yPercent: -100, opacity: 0, duration: 1.1, clearProps: 'transform,opacity' }, 0.6)
+    .from('.hero__title .ln > *', { yPercent: 110, duration: 1.3, stagger: 0.12 }, 0.55)
+    .from(['.hero__lead', '.hero__acts', '.hero__rail'], { y: 22, opacity: 0, duration: 1.1, stagger: 0.1 }, 0.85);
+}
+if (html.classList.contains('has-intro')) {
+  html.classList.add('intro-lock');
+  lenis?.stop();
+  /* the mark needs about 1.5s once it starts drawing (see the inline script after
+     .intro); a slow script load never adds to it. Fonts get a little longer. */
+  const drawn = (window.__introGo || Promise.resolve()).then(() => new Promise((r) => setTimeout(r, Math.max(0, (window.__introAt || 0) + 1550 - performance.now()))));
+  const fonts = Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 2600))]);
+  Promise.all([drawn, fonts]).then(() => {
+    html.classList.add('is-loaded');
+    html.classList.remove('intro-lock');
+    lenis?.start();
+    try { sessionStorage.setItem('aureon-intro', '1'); } catch {}
+    heroIn();
+  });
+} else heroIn();
+
 /* ---------------- motion ---------------- */
 if (hasGsap && !reduce) {
   html.classList.add('js-motion');
-
-  /* hero entrance: lines rise out of their masks */
-  gsap.from('.hero__title .ln > *', { yPercent: 110, duration: 1.4, ease: 'expo.out', stagger: 0.12, delay: 0.15 });
-  gsap.from(['.hero__lead', '.hero__acts', '.hero__rail'], { y: 22, duration: 1.2, ease: 'expo.out', stagger: 0.1, delay: 0.35 });
-  gsap.from('.hero__frame', { opacity: 0, scale: 1.03, duration: 1.8, ease: 'expo.out', delay: 0.2 });
 
   /* hero: the footage slows and deepens as it leaves */
   gsap.to('[data-hero-media]', { yPercent: 18, scale: 1.08, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });

@@ -68,6 +68,29 @@ html { scrollbar-color: #4a4337 var(--ink); }
 
 .ic { width: 18px; height: 18px; flex: none; }
 .sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* ---------- entrance: the mark draws itself, then the hero opens ---------- */
+.intro { display: none; }
+.has-intro .intro { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--ink); transition: opacity .8s var(--ease) .1s, visibility .9s; animation: intro-failsafe .6s 6s forwards; }
+.intro__mark { position: relative; width: clamp(128px, 11vw, 168px); aspect-ratio: 1; transition: transform 1s var(--ease), opacity .55s var(--ease); }
+.intro__mark img { position: absolute; inset: 0; width: 100%; height: 100%; }
+@property --ring { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+/* the ring opens from the top in both directions, down to its two tips */
+.intro__ring { --ring: 0deg; -webkit-mask: conic-gradient(#000 0deg var(--ring), transparent var(--ring) calc(360deg - var(--ring)), #000 calc(360deg - var(--ring))); mask: conic-gradient(#000 0deg var(--ring), transparent var(--ring) calc(360deg - var(--ring)), #000 calc(360deg - var(--ring))); }
+.is-go .intro__ring { animation: intro-ring .95s cubic-bezier(.65, 0, .35, 1) .05s forwards; }
+/* the silver A rises into the ring */
+.intro__a { clip-path: inset(100% 0 0 0); transform: translateY(7%); }
+.is-go .intro__a { animation: intro-a .9s cubic-bezier(.16, 1, .3, 1) .45s forwards; }
+/* the gold brushstroke is painted across, left to right */
+.intro__brush { clip-path: inset(0 100% 0 0); }
+.is-go .intro__brush { animation: intro-brush .6s cubic-bezier(.65, 0, .35, 1) .88s forwards; }
+@keyframes intro-ring { to { --ring: 180deg; } }
+@keyframes intro-a { to { clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes intro-brush { to { clip-path: inset(0 0 0 0); } }
+@keyframes intro-failsafe { to { opacity: 0; visibility: hidden; } }
+.is-loaded .intro { opacity: 0; visibility: hidden; }
+.is-loaded .intro__mark { transform: translateY(-10px) scale(0.96); opacity: 0; }
+.intro-lock { overflow: hidden; }
+
 .skip { position: fixed; left: 16px; top: -60px; z-index: 100; background: var(--gold); color: var(--ink); padding: 12px 18px; font-weight: 700; text-decoration: none; }
 .skip:focus { top: 16px; }
 .wrap { width: 100%; max-width: calc(var(--wrap) + var(--gut) * 2); margin-inline: auto; padding-inline: var(--gut); }

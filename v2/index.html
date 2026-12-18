@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+  /* entrance: the mark draws itself once per visit, never when motion is reduced */
+  (function (d) { try { if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('aureon-intro')) d.classList.add('has-intro'); } catch (e) {} })(document.documentElement);
+</script>
 <title>Aureon Fine Finish Co. | High-End Painting Across Greater Boston</title>
 <meta name="description" content="Family-owned, fully insured painters since 2001. Interior, exterior, cabinet and commercial painting across Greater Boston and the North Shore. Request your estimate.">
 <meta name="theme-color" content="#0b0c0e">
@@ -12,7 +16,7 @@
 <link rel="preload" href="assets/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/satoshi-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/video/hero-poster.webp" as="image">
-<link rel="stylesheet" href="css/home.css?v=25">
+<link rel="stylesheet" href="css/home.css?v=28">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":["HousePainter","LocalBusiness"],"name":"Aureon Fine Finish Co.","url":"https://aureonfinefinish.com/","telephone":"+1-781-813-9906","email":"contact@aureonusa.com","foundingDate":"2017","address":{"@type":"PostalAddress","streetAddress":"240 Lincoln Ave","addressLocality":"Saugus","addressRegion":"MA","postalCode":"01906","addressCountry":"US"},"areaServed":["Andover","Boxford","Rockport","Lynnfield","Newton","Medford","Melrose","Stoneham","Arlington","Brookline","Lexington","Burlington","Marblehead","Swampscott","Saugus","Wakefield","Roslindale","West Roxbury"],"openingHours":"Mo-Sa 07:00-18:00","aggregateRating":{"@type":"AggregateRating","ratingValue":"5.0","reviewCount":"25"}}
 </script>
@@ -33,6 +37,24 @@
   <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m4 6.5 8 6.5 8-6.5" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
 </svg>
 
+<div class="intro" aria-hidden="true">
+  <div class="intro__mark">
+    <img class="intro__ring" src="assets/brand/intro/ring.webp" width="400" height="400" alt="">
+    <img class="intro__a" src="assets/brand/intro/a.webp" width="400" height="400" alt="">
+    <img class="intro__brush" src="assets/brand/intro/brush.webp" width="400" height="400" alt="">
+  </div>
+</div>
+<script>
+  /* start drawing only once the three layers can be shown (or after 1.2s, whichever is first) */
+  (function () {
+    var box = document.querySelector('.intro'); if (!box) return;
+    var imgs = [].slice.call(box.querySelectorAll('img'));
+    window.__introGo = Promise.race([
+      Promise.all(imgs.map(function (im) { return im.decode ? im.decode().catch(function () {}) : null; })),
+      new Promise(function (r) { setTimeout(r, 1200); })
+    ]).then(function () { box.classList.add('is-go'); window.__introAt = performance.now(); });
+  })();
+</script>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="hdr" data-hdr>
@@ -556,14 +578,14 @@
 
 <a class="dock" href="#estimate" data-dock>Request an estimate <svg class="ic"><use href="#i-arrow"/></svg></a>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
+<script src="js/vendor/gsap.min.js" defer></script>
+<script src="js/vendor/ScrollTrigger.min.js" defer></script>
+<script src="js/vendor/lenis.min.js" defer></script>
 <script type="importmap">
-  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  { "imports": { "three": "./js/vendor/three.module.min.js", "three/addons/": "./js/vendor/three-addons/" } }
 </script>
 <script src="js/antispam.js" defer></script>
 <script type="module" src="js/morph-gallery.js?v=3"></script>
-<script type="module" src="js/main.js?v=5"></script>
+<script type="module" src="js/main.js?v=7"></script>
 </body>
 </html>

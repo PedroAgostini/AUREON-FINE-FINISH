@@ -1,0 +1,8 @@
+# Aureon home v2 (proposal) | https://aureon.escolats.com.br/v2/
+# Same policy as the root, plus the one thing this page needs from outside:
+# the Google Maps embed beside the estimate form (frame-src). Every script,
+# including GSAP, Lenis and three.js, is served from js/vendor on this domain.
+<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.web3forms.com; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; media-src 'self'; frame-ancestors 'self'; form-action 'self' https://api.web3forms.com; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+  Header always set X-Robots-Tag "noindex, nofollow"
+</IfModule>
