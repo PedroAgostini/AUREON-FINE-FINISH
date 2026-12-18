@@ -16,7 +16,7 @@
 <link rel="preload" href="assets/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/satoshi-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/video/hero-poster.webp" as="image">
-<link rel="stylesheet" href="css/home.css?v=28">
+<link rel="stylesheet" href="css/home.css?v=30">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":["HousePainter","LocalBusiness"],"name":"Aureon Fine Finish Co.","url":"https://aureonfinefinish.com/","telephone":"+1-781-813-9906","email":"contact@aureonusa.com","foundingDate":"2017","address":{"@type":"PostalAddress","streetAddress":"240 Lincoln Ave","addressLocality":"Saugus","addressRegion":"MA","postalCode":"01906","addressCountry":"US"},"areaServed":["Andover","Boxford","Rockport","Lynnfield","Newton","Medford","Melrose","Stoneham","Arlington","Brookline","Lexington","Burlington","Marblehead","Swampscott","Saugus","Wakefield","Roslindale","West Roxbury"],"openingHours":"Mo-Sa 07:00-18:00","aggregateRating":{"@type":"AggregateRating","ratingValue":"5.0","reviewCount":"25"}}
 </script>
@@ -64,10 +64,10 @@
       <span class="brand__lock"><span class="brand__name">Aureon</span><span class="brand__sub">Fine Finish Co.</span></span>
     </a>
     <nav class="nav" id="nav" aria-label="Main">
-      <a href="#standard">The standard</a>
-      <a href="#work">Work</a>
       <a href="#services">Services</a>
       <a href="#reviews">Reviews</a>
+      <a href="#standard">The standard</a>
+      <a href="#work">Work</a>
       <a href="#faq">FAQ</a>
       <a class="nav__phone" href="tel:+17818139906">(781) 813-9906</a>
     </nav>
@@ -102,6 +102,114 @@
       <span class="rail__item"><b>Since 2001</b> in the trade</span>
       <span class="rail__item"><b>Fully insured</b> and family owned</span>
       <span class="rail__scroll" aria-hidden="true">Scroll <i></i></span>
+    </div>
+  </section>
+
+  <div class="ribbon" aria-hidden="true">
+    <div class="ribbon__track" data-ribbon>
+      <span>Aureon</span><img src="assets/brand/mark-gold.webp" alt="" width="160" height="148"><span><em>The finish is the signature</em></span><img src="assets/brand/mark-gold.webp" alt="" width="160" height="148">
+      <span>Aureon</span><img src="assets/brand/mark-gold.webp" alt="" width="160" height="148"><span><em>The finish is the signature</em></span><img src="assets/brand/mark-gold.webp" alt="" width="160" height="148">
+    </div>
+  </div>
+
+  <!-- SERVICES: 3D viewer -->
+  <section class="svc sec sec--ink" id="services" aria-labelledby="svc-title" data-svc>
+    <div class="wrap">
+      <div class="svc__head">
+        <h2 class="h2" id="svc-title">The finish is the last step. <em>The standard begins earlier.</em></h2>
+        <p class="lead">Choose a service and walk it through the five stages every Aureon job follows. Drag the model to look around.</p>
+      </div>
+
+      <div class="viewer">
+        <div class="viewer__side">
+          <div class="svc-tabs" role="tablist" aria-label="Service">
+            <button class="svc-tab is-on" role="tab" aria-selected="true" aria-controls="viewer-stage" data-kind="interior" type="button"><span>Interior Painting</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+            <button class="svc-tab" role="tab" aria-selected="false" aria-controls="viewer-stage" data-kind="exterior" type="button" tabindex="-1"><span>Exterior Painting</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+            <button class="svc-tab" role="tab" aria-selected="false" aria-controls="viewer-stage" data-kind="cabinets" type="button" tabindex="-1"><span>Cabinet Refinishing</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+            <button class="svc-tab" role="tab" aria-selected="false" aria-controls="viewer-stage" data-kind="deck" type="button" tabindex="-1"><span>Deck Finishing</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+          </div>
+          <div class="stage-copy" aria-live="polite">
+            <h3 class="stage-copy__t" data-stage-t>Assess</h3>
+            <p class="stage-copy__p" data-stage-p>We read the walls, trim and existing paint before we write the scope.</p>
+          </div>
+          <div class="stage-nav">
+            <button class="sq" type="button" data-stage-prev aria-label="Previous stage"><svg class="ic"><use href="#i-arrow-l"/></svg></button>
+            <button class="sq" type="button" data-stage-next aria-label="Next stage"><svg class="ic"><use href="#i-arrow"/></svg></button>
+            <button class="stage-play" type="button" data-stage-play aria-pressed="false">Play all stages</button>
+          </div>
+        </div>
+
+        <div class="viewer__stage" id="viewer-stage" role="tabpanel">
+          <canvas class="viewer__canvas" data-viewer-canvas aria-label="3D illustration of the selected service at the current stage"></canvas>
+          <img class="viewer__fallback" data-viewer-fallback src="assets/img/living-room-interior-painting-900.webp" width="900" height="675" alt="" loading="lazy">
+          <span class="viewer__hint" aria-hidden="true"><svg class="ic"><use href="#i-drag"/></svg>Drag to explore</span>
+          <div class="stages" role="group" aria-label="Stages">
+            <button class="stg is-on" type="button" data-stage="0" aria-pressed="true"><span>01</span>Assess</button>
+            <button class="stg" type="button" data-stage="1" aria-pressed="false"><span>02</span>Protect</button>
+            <button class="stg" type="button" data-stage="2" aria-pressed="false"><span>03</span>Prepare</button>
+            <button class="stg" type="button" data-stage="3" aria-pressed="false"><span>04</span>Apply</button>
+            <button class="stg" type="button" data-stage="4" aria-pressed="false"><span>05</span>Refine</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="svc__more">
+        <p>We also take on <a href="#estimate" data-pick="Commercial Painting">commercial painting</a> and <a href="#estimate" data-pick="Kitchen &amp; Bathroom Remodeling">kitchen and bathroom remodeling</a>. The model shows a typical process. Your scope is set at the walkthrough.</p>
+        <a class="btn btn--gold" href="#estimate">Start with a walkthrough <svg class="ic"><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section class="rev sec sec--cream tex-wash" id="reviews" aria-labelledby="rev-title">
+    <div class="wrap">
+      <div class="rev__head">
+        <h2 class="h2" id="rev-title"><span class="ln">The strongest proof</span> <span class="ln"><em>is what clients notice.</em></span></h2>
+        <a class="score" href="https://www.google.com/maps?ftid=0x89e36d847031e64d:0xe9a82c732ac4da3c" target="_blank" rel="noopener" aria-label="Rated 5.0 out of 5 from 25 Google reviews. Opens Google in a new tab">
+          <b>5.0</b>
+          <span><span class="stars" aria-hidden="true"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span>25 Google reviews</span>
+        </a>
+      </div>
+      <div class="rev__body" data-rev>
+        <ul class="rcards" role="list">
+          <li class="rcard rcard--feat" data-rv-panel data-reveal>
+            <figure>
+              <p class="rcard__meta"><span class="stars" aria-hidden="true"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span><span class="sr-only">5 out of 5 stars.</span><span>Google review</span></p>
+              <blockquote><p>Thiago and his team did an amazing job whitewashing the brick on my home, as well as painting the front door - and <mark>without being asked they surprised me by painting the iron handrails on my front step to match the door!</mark> … The work was clean and efficient, and I would absolutely recommend Aureon Fine Finish for any painting needs.</p></blockquote>
+              <figcaption><span class="rcard__mono" aria-hidden="true">RF</span><span class="rcard__who"><b>Robert F.</b><span>Brick whitewash, front door and railings</span></span></figcaption>
+            </figure>
+          </li>
+          <li class="rcard" data-rv-panel data-reveal>
+            <figure>
+              <p class="rcard__meta"><span class="stars" aria-hidden="true"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span><span class="sr-only">5 out of 5 stars.</span><span>Google review</span></p>
+              <blockquote><p>They were extremely reliable showing up for the job, very pleasant and friendly to work with, clean and organized, and they did a wonderful job with the exterior painting and staining. <mark>They matched the colors we needed and did an impeccable job with the finish work.</mark></p></blockquote>
+              <figcaption><span class="rcard__mono" aria-hidden="true">DD</span><span class="rcard__who"><b>Deanna D.</b><span>Exterior painting and staining</span></span></figcaption>
+            </figure>
+          </li>
+          <li class="rcard" data-rv-panel data-reveal>
+            <figure>
+              <p class="rcard__meta"><span class="stars" aria-hidden="true"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span><span class="sr-only">5 out of 5 stars.</span><span>Google review</span></p>
+              <blockquote><p>Outstanding work on interior painting, exterior painting, and complete renovation of a 1940 bathroom from the studs. … The results are Impeccable with <mark>extra attention to problems ignored by previous contractors.</mark></p></blockquote>
+              <figcaption><span class="rcard__mono" aria-hidden="true">DO</span><span class="rcard__who"><b>Deborah O.</b><span>Interior, exterior and a 1940 bathroom</span></span></figcaption>
+            </figure>
+          </li>
+          <li class="rcard" data-rv-panel data-reveal>
+            <figure>
+              <p class="rcard__meta"><span class="stars" aria-hidden="true"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span><span class="sr-only">5 out of 5 stars.</span><span>Google review</span></p>
+              <blockquote><p>This was a complex job that involved a large fence, handcrafted doors and ceilings, and intricate railings and cable rails. The team was <mark>professional and meticulous, and the end result is stunning.</mark></p></blockquote>
+              <figcaption><span class="rcard__mono" aria-hidden="true">MB</span><span class="rcard__who"><b>Margarita B.</b><span>Fence, doors, ceilings and railings</span></span></figcaption>
+            </figure>
+          </li>
+          <li class="rcard" data-rv-panel data-reveal>
+            <figure>
+              <p class="rcard__meta"><span class="stars" aria-hidden="true"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span><span class="sr-only">5 out of 5 stars.</span><span>Google review</span></p>
+              <blockquote><p>Needed our wood porches and floors done and we are so glad we hired you!! … Easy to deal with, <mark>outstanding work with care</mark> absolutely no hassle and very reasonable price.</p></blockquote>
+              <figcaption><span class="rcard__mono" aria-hidden="true">TM</span><span class="rcard__who"><b>Trish M.</b><span>Wood porches and floors</span></span></figcaption>
+            </figure>
+          </li>
+        </ul>
+        <a class="link rev__more" href="https://www.google.com/maps?ftid=0x89e36d847031e64d:0xe9a82c732ac4da3c" target="_blank" rel="noopener">Read all 25 reviews on Google <svg class="ic"><use href="#i-out"/></svg></a>
+      </div>
     </div>
   </section>
 
@@ -230,116 +338,6 @@
       <p class="sr-only" data-morph-live aria-live="polite"></p>
     </div>
   </dialog>
-
-
-
-  <div class="ribbon" aria-hidden="true">
-    <div class="ribbon__track" data-ribbon>
-      <span>Aureon</span><img src="assets/brand/mark-gold.webp" alt="" width="160" height="148"><span><em>The finish is the signature</em></span><img src="assets/brand/mark-gold.webp" alt="" width="160" height="148">
-      <span>Aureon</span><img src="assets/brand/mark-gold.webp" alt="" width="160" height="148"><span><em>The finish is the signature</em></span><img src="assets/brand/mark-gold.webp" alt="" width="160" height="148">
-    </div>
-  </div>
-
-  <!-- SERVICES: 3D viewer -->
-  <section class="svc sec sec--ink" id="services" aria-labelledby="svc-title" data-svc>
-    <div class="wrap">
-      <div class="svc__head">
-        <h2 class="h2" id="svc-title">The finish is the last step. <em>The standard begins earlier.</em></h2>
-        <p class="lead">Choose a service and walk it through the five stages every Aureon job follows. Drag the model to look around.</p>
-      </div>
-
-      <div class="viewer">
-        <div class="viewer__side">
-          <div class="svc-tabs" role="tablist" aria-label="Service">
-            <button class="svc-tab is-on" role="tab" aria-selected="true" aria-controls="viewer-stage" data-kind="interior" type="button"><span>Interior Painting</span><svg class="ic"><use href="#i-arrow"/></svg></button>
-            <button class="svc-tab" role="tab" aria-selected="false" aria-controls="viewer-stage" data-kind="exterior" type="button" tabindex="-1"><span>Exterior Painting</span><svg class="ic"><use href="#i-arrow"/></svg></button>
-            <button class="svc-tab" role="tab" aria-selected="false" aria-controls="viewer-stage" data-kind="cabinets" type="button" tabindex="-1"><span>Cabinet Refinishing</span><svg class="ic"><use href="#i-arrow"/></svg></button>
-            <button class="svc-tab" role="tab" aria-selected="false" aria-controls="viewer-stage" data-kind="deck" type="button" tabindex="-1"><span>Deck Finishing</span><svg class="ic"><use href="#i-arrow"/></svg></button>
-          </div>
-          <div class="stage-copy" aria-live="polite">
-            <h3 class="stage-copy__t" data-stage-t>Assess</h3>
-            <p class="stage-copy__p" data-stage-p>We read the walls, trim and existing paint before we write the scope.</p>
-          </div>
-          <div class="stage-nav">
-            <button class="sq" type="button" data-stage-prev aria-label="Previous stage"><svg class="ic"><use href="#i-arrow-l"/></svg></button>
-            <button class="sq" type="button" data-stage-next aria-label="Next stage"><svg class="ic"><use href="#i-arrow"/></svg></button>
-            <button class="stage-play" type="button" data-stage-play aria-pressed="false">Play all stages</button>
-          </div>
-        </div>
-
-        <div class="viewer__stage" id="viewer-stage" role="tabpanel">
-          <canvas class="viewer__canvas" data-viewer-canvas aria-label="3D illustration of the selected service at the current stage"></canvas>
-          <img class="viewer__fallback" data-viewer-fallback src="assets/img/living-room-interior-painting-900.webp" width="900" height="675" alt="" loading="lazy">
-          <span class="viewer__hint" aria-hidden="true"><svg class="ic"><use href="#i-drag"/></svg>Drag to explore</span>
-          <div class="stages" role="group" aria-label="Stages">
-            <button class="stg is-on" type="button" data-stage="0" aria-pressed="true"><span>01</span>Assess</button>
-            <button class="stg" type="button" data-stage="1" aria-pressed="false"><span>02</span>Protect</button>
-            <button class="stg" type="button" data-stage="2" aria-pressed="false"><span>03</span>Prepare</button>
-            <button class="stg" type="button" data-stage="3" aria-pressed="false"><span>04</span>Apply</button>
-            <button class="stg" type="button" data-stage="4" aria-pressed="false"><span>05</span>Refine</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="svc__more">
-        <p>We also take on <a href="#estimate" data-pick="Commercial Painting">commercial painting</a> and <a href="#estimate" data-pick="Kitchen &amp; Bathroom Remodeling">kitchen and bathroom remodeling</a>. The model shows a typical process. Your scope is set at the walkthrough.</p>
-        <a class="btn btn--gold" href="#estimate">Start with a walkthrough <svg class="ic"><use href="#i-arrow"/></svg></a>
-      </div>
-    </div>
-  </section>
-
-  <!-- REVIEWS -->
-  <section class="rev sec sec--cream tex-wash" id="reviews" aria-labelledby="rev-title">
-    <div class="wrap">
-      <div class="rev__head">
-        <h2 class="h2" id="rev-title"><span class="ln">The strongest proof</span> <span class="ln"><em>is what clients notice.</em></span></h2>
-        <a class="score" href="https://www.google.com/maps?ftid=0x89e36d847031e64d:0xe9a82c732ac4da3c" target="_blank" rel="noopener" aria-label="Rated 5.0 out of 5 from 25 Google reviews. Opens Google in a new tab">
-          <b>5.0</b>
-          <span><span class="stars" aria-hidden="true"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span>25 Google reviews</span>
-        </a>
-      </div>
-      <div class="rev__body" data-rev>
-        <ul class="rcards" role="list">
-          <li class="rcard rcard--feat" data-rv-panel data-reveal>
-            <figure>
-              <p class="rcard__meta"><span class="stars" aria-hidden="true"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span><span class="sr-only">5 out of 5 stars.</span><span>Google review</span></p>
-              <blockquote><p>Thiago and his team did an amazing job whitewashing the brick on my home, as well as painting the front door - and <mark>without being asked they surprised me by painting the iron handrails on my front step to match the door!</mark> … The work was clean and efficient, and I would absolutely recommend Aureon Fine Finish for any painting needs.</p></blockquote>
-              <figcaption><span class="rcard__mono" aria-hidden="true">RF</span><span class="rcard__who"><b>Robert F.</b><span>Brick whitewash, front door and railings</span></span></figcaption>
-            </figure>
-          </li>
-          <li class="rcard" data-rv-panel data-reveal>
-            <figure>
-              <p class="rcard__meta"><span class="stars" aria-hidden="true"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span><span class="sr-only">5 out of 5 stars.</span><span>Google review</span></p>
-              <blockquote><p>They were extremely reliable showing up for the job, very pleasant and friendly to work with, clean and organized, and they did a wonderful job with the exterior painting and staining. <mark>They matched the colors we needed and did an impeccable job with the finish work.</mark></p></blockquote>
-              <figcaption><span class="rcard__mono" aria-hidden="true">DD</span><span class="rcard__who"><b>Deanna D.</b><span>Exterior painting and staining</span></span></figcaption>
-            </figure>
-          </li>
-          <li class="rcard" data-rv-panel data-reveal>
-            <figure>
-              <p class="rcard__meta"><span class="stars" aria-hidden="true"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span><span class="sr-only">5 out of 5 stars.</span><span>Google review</span></p>
-              <blockquote><p>Outstanding work on interior painting, exterior painting, and complete renovation of a 1940 bathroom from the studs. … The results are Impeccable with <mark>extra attention to problems ignored by previous contractors.</mark></p></blockquote>
-              <figcaption><span class="rcard__mono" aria-hidden="true">DO</span><span class="rcard__who"><b>Deborah O.</b><span>Interior, exterior and a 1940 bathroom</span></span></figcaption>
-            </figure>
-          </li>
-          <li class="rcard" data-rv-panel data-reveal>
-            <figure>
-              <p class="rcard__meta"><span class="stars" aria-hidden="true"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span><span class="sr-only">5 out of 5 stars.</span><span>Google review</span></p>
-              <blockquote><p>This was a complex job that involved a large fence, handcrafted doors and ceilings, and intricate railings and cable rails. The team was <mark>professional and meticulous, and the end result is stunning.</mark></p></blockquote>
-              <figcaption><span class="rcard__mono" aria-hidden="true">MB</span><span class="rcard__who"><b>Margarita B.</b><span>Fence, doors, ceilings and railings</span></span></figcaption>
-            </figure>
-          </li>
-          <li class="rcard" data-rv-panel data-reveal>
-            <figure>
-              <p class="rcard__meta"><span class="stars" aria-hidden="true"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span><span class="sr-only">5 out of 5 stars.</span><span>Google review</span></p>
-              <blockquote><p>Needed our wood porches and floors done and we are so glad we hired you!! … Easy to deal with, <mark>outstanding work with care</mark> absolutely no hassle and very reasonable price.</p></blockquote>
-              <figcaption><span class="rcard__mono" aria-hidden="true">TM</span><span class="rcard__who"><b>Trish M.</b><span>Wood porches and floors</span></span></figcaption>
-            </figure>
-          </li>
-        </ul>
-        <a class="link rev__more" href="https://www.google.com/maps?ftid=0x89e36d847031e64d:0xe9a82c732ac4da3c" target="_blank" rel="noopener">Read all 25 reviews on Google <svg class="ic"><use href="#i-out"/></svg></a>
-      </div>
-    </div>
-  </section>
 
   <!-- WHY -->
   <section class="why sec sec--ink tex-grain" id="why" aria-labelledby="why-title">
