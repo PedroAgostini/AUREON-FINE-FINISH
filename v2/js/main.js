@@ -108,6 +108,22 @@ if (html.classList.contains('has-intro')) {
   });
 } else heroIn();
 
+/* ---------------- ribbon: enough copies to cover the screen plus the one leaving ---------------- */
+const track = $('[data-ribbon]');
+let period = 0;
+if (track) {
+  const set = track.firstElementChild;
+  const fill = () => {
+    period = set.getBoundingClientRect().width;
+    if (!period) return;
+    const need = Math.ceil(innerWidth / period) + 1;
+    while (track.children.length < need) track.append(set.cloneNode(true));
+  };
+  fill();
+  new ResizeObserver(fill).observe(set);
+  addEventListener('resize', fill);
+}
+
 /* ---------------- motion ---------------- */
 if (hasGsap && !reduce) {
   html.classList.add('js-motion');
@@ -125,15 +141,22 @@ if (hasGsap && !reduce) {
     gsap.fromTo(img, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: box, start: 'top bottom', end: 'bottom top', scrub: true } });
   });
 
-  /* ribbon: drifts on its own, scroll pushes it */
-  const track = $('[data-ribbon]');
+  /* ribbon: endless in both directions, scroll pushes it */
   if (track) {
-    const loop = gsap.to(track, { xPercent: -50, duration: 38, ease: 'none', repeat: -1 });
+    let x = 0, push = 1, dir = 1;
     ScrollTrigger.create({ trigger: track, start: 'top bottom', end: 'bottom top', onUpdate: (s) => {
-      const v = Math.min(4, Math.abs(s.getVelocity()) / 400);
-      gsap.to(loop, { timeScale: (s.direction < 0 ? -1 : 1) * (1 + v), duration: 0.3, overwrite: true });
-      gsap.to(loop, { timeScale: s.direction < 0 ? -1 : 1, duration: 1.2, delay: 0.3 });
+      dir = s.direction < 0 ? -1 : 1;
+      push = Math.max(push, 1 + Math.min(4, Math.abs(s.getVelocity()) / 400));
     } });
+    let speed = 1;
+    gsap.ticker.add((t, ms) => {
+      if (!period) return;
+      const dt = Math.min(ms, 64) / 1000;
+      push += (1 - push) * Math.min(1, dt * 2.5);
+      speed += (dir * push - speed) * Math.min(1, dt * 6);
+      x = (((x + speed * dt * Math.max(34, innerWidth * 0.032)) % period) + period) % period;
+      track.style.transform = `translate3d(${-x}px,0,0)`;
+    });
   }
   addEventListener('load', () => ScrollTrigger.refresh());
 }

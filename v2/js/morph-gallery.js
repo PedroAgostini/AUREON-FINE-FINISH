@@ -158,6 +158,7 @@ function initMorph(root) {
   const thumbs = [...root.querySelectorAll('[data-morph-go]')];
   const num = root.querySelector('[data-morph-n]');
   const live = root.querySelector('[data-morph-live]');
+  const capT = root.querySelector('[data-morph-t]'), capD = root.querySelector('[data-morph-d]');
   const cursor = root.querySelector('[data-morph-cursor]');
   const n = imgs.length;
   if (!n || !stage) return;
@@ -303,6 +304,8 @@ function initMorph(root) {
       strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: reduced.matches || quiet ? 'auto' : 'smooth' });
     }
     if (num) num.textContent = String(i + 1).padStart(2, '0');
+    if (capT) capT.textContent = imgs[i].dataset.title || '';
+    if (capD) capD.textContent = imgs[i].dataset.desc || '';
     if (live && !quiet) live.textContent = `${imgs[i].alt}, ${i + 1} of ${n}`;
   }
 

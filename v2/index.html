@@ -16,7 +16,7 @@
 <link rel="preload" href="assets/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/satoshi-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/video/hero-poster.webp" as="image">
-<link rel="stylesheet" href="css/home.css?v=30">
+<link rel="stylesheet" href="css/home.css?v=31">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":["HousePainter","LocalBusiness"],"name":"Aureon Fine Finish Co.","url":"https://aureonfinefinish.com/","telephone":"+1-781-813-9906","email":"contact@aureonusa.com","foundingDate":"2017","address":{"@type":"PostalAddress","streetAddress":"240 Lincoln Ave","addressLocality":"Saugus","addressRegion":"MA","postalCode":"01906","addressCountry":"US"},"areaServed":["Andover","Boxford","Rockport","Lynnfield","Newton","Medford","Melrose","Stoneham","Arlington","Brookline","Lexington","Burlington","Marblehead","Swampscott","Saugus","Wakefield","Roslindale","West Roxbury"],"openingHours":"Mo-Sa 07:00-18:00","aggregateRating":{"@type":"AggregateRating","ratingValue":"5.0","reviewCount":"25"}}
 </script>
@@ -107,13 +107,84 @@
 
   <div class="ribbon" aria-hidden="true">
     <div class="ribbon__track" data-ribbon>
-      <span>Aureon</span><img src="assets/brand/mark-gold.webp" alt="" width="160" height="148"><span><em>The finish is the signature</em></span><img src="assets/brand/mark-gold.webp" alt="" width="160" height="148">
-      <span>Aureon</span><img src="assets/brand/mark-gold.webp" alt="" width="160" height="148"><span><em>The finish is the signature</em></span><img src="assets/brand/mark-gold.webp" alt="" width="160" height="148">
+      <div class="ribbon__set"><span>Aureon</span><img src="assets/brand/mark-gold.webp" alt="" width="160" height="148"><span><em>The finish is the signature</em></span><img src="assets/brand/mark-gold.webp" alt="" width="160" height="148"></div>
     </div>
   </div>
 
-  <!-- SERVICES: 3D viewer -->
-  <section class="svc sec sec--ink" id="services" aria-labelledby="svc-title" data-svc>
+  <!-- SERVICES: cards -->
+  <section class="srv sec sec--stone tex-wash" id="services" aria-labelledby="srv-title">
+    <div class="wrap">
+      <div class="srv__head">
+        <h2 class="h2" id="srv-title">What we do, <em>inside and out.</em></h2>
+        <p class="lead">Every service comes with the same written proposal, the same surface protection and the same crew discipline.</p>
+      </div>
+      <ul class="scards" role="list">
+        <li class="scard scard--wide" data-reveal>
+          <a href="#estimate" data-pick="Interior Painting">
+            <span class="scard__img"><img src="assets/img/living-room-interior-painting-900.webp" width="900" height="675" alt="Living room with an arched window, crown molding and warm white walls" style="object-position: 50% 50%" loading="lazy" decoding="async"></span>
+            <div class="scard__body">
+              <h3 class="scard__t">Interior Painting</h3>
+              <span class="scard__p">Upgrade daily living spaces with crisp lines and zero dust left behind.</span>
+              <span class="scard__go">Get an interior estimate <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+            </div>
+          </a>
+        </li>
+        <li class="scard scard--wide" data-reveal>
+          <a href="#estimate" data-pick="Exterior Painting">
+            <span class="scard__img"><img src="assets/img/exterior-painting-crew-blue-home-900.webp" width="900" height="675" alt="Aureon painters on ladders working on a blue three-story home" style="object-position: 50% 55%" loading="lazy" decoding="async"></span>
+            <div class="scard__body">
+              <h3 class="scard__t">Exterior Painting</h3>
+              <span class="scard__p">Stop peeling siding and protect your home from New England storms and wood rot.</span>
+              <span class="scard__go">Get an exterior estimate <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+            </div>
+          </a>
+        </li>
+        <li class="scard" data-reveal>
+          <a href="#estimate" data-pick="Cabinet Painting &amp; Refinishing">
+            <span class="scard__img"><img src="assets/img/cabinet-refinishing-detail-900.webp" width="900" height="700" alt="Refinished navy kitchen island with brass pulls" style="object-position: 40% 40%" loading="lazy" decoding="async"></span>
+            <div class="scard__body">
+              <h3 class="scard__t">Cabinet Refinishing</h3>
+              <span class="scard__p">Modernize outdated kitchen cabinets with factory-smooth finishes and zero tear-out chaos.</span>
+              <span class="scard__go">Get a cabinet estimate <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+            </div>
+          </a>
+        </li>
+        <li class="scard" data-reveal>
+          <a href="#estimate" data-pick="Commercial Painting">
+            <span class="scard__img"><img src="assets/img/commercial-900.webp" width="900" height="700" alt="Aureon crew member facing full-height scaffolding in a large hall" style="object-position: 50% 70%" loading="lazy" decoding="async"></span>
+            <div class="scard__body">
+              <h3 class="scard__t">Commercial Painting</h3>
+              <span class="scard__p">Keep business moving while we deliver durable, on-schedule commercial painting.</span>
+              <span class="scard__go">Get a commercial estimate <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+            </div>
+          </a>
+        </li>
+        <li class="scard" data-reveal>
+          <a href="#estimate" data-pick="Decking">
+            <span class="scard__img"><img src="assets/img/residential-exterior-900.webp" width="900" height="676" alt="Raised deck with white railing and stairs on a yellow home" style="object-position: 60% 60%" loading="lazy" decoding="async"></span>
+            <div class="scard__body">
+              <h3 class="scard__t">Decking</h3>
+              <span class="scard__p">Replace splintered boards and rotting railings with durable deck construction and restoration.</span>
+              <span class="scard__go">Get a decking estimate <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+            </div>
+          </a>
+        </li>
+        <li class="scard" data-reveal>
+          <a href="#estimate" data-pick="Kitchen &amp; Bathroom Remodeling">
+            <span class="scard__img"><img src="assets/img/kitchen-remodeling-navy-island-900.webp" width="900" height="700" alt="Remodeled white kitchen with a navy island and black pendants" style="object-position: 45% 55%" loading="lazy" decoding="async"></span>
+            <div class="scard__body">
+              <h3 class="scard__t">Kitchen &amp; Bath Remodeling</h3>
+              <span class="scard__p">Replace outdated kitchens and cramped bathrooms with clean, modern remodeling.</span>
+              <span class="scard__go">Get a remodeling estimate <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+            </div>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- PROCESS: 3D viewer -->
+  <section class="svc sec sec--ink" id="process" aria-labelledby="svc-title" data-svc>
     <div class="wrap">
       <div class="svc__head">
         <h2 class="h2" id="svc-title">The finish is the last step. <em>The standard begins earlier.</em></h2>
@@ -154,7 +225,7 @@
       </div>
 
       <div class="svc__more">
-        <p>We also take on <a href="#estimate" data-pick="Commercial Painting">commercial painting</a> and <a href="#estimate" data-pick="Kitchen &amp; Bathroom Remodeling">kitchen and bathroom remodeling</a>. The model shows a typical process. Your scope is set at the walkthrough.</p>
+        <p>The model shows a typical process. Your scope is set at the walkthrough.</p>
         <a class="btn btn--gold" href="#estimate">Start with a walkthrough <svg class="ic"><use href="#i-arrow"/></svg></a>
       </div>
     </div>
@@ -266,30 +337,39 @@
       <div class="grid" data-grid>
         <button class="tile tile--1" type="button" data-open="0" aria-label="View photo 1 of 9: Two-story foyer">
           <img src="assets/img/foyer-columns-interior-painting-900.webp" width="900" height="1200" alt="Two-story foyer with fluted white columns, coffered ceiling and freshly painted trim" style="object-position: 50% 42%" loading="lazy" decoding="async">
+          <span class="tile__cap"><span class="tile__t">Two-story foyer</span><span class="tile__d">Fluted columns, coffered ceiling and fresh white trim.</span></span>
         </button>
         <button class="tile tile--2" type="button" data-open="1" aria-label="View photo 2 of 9: Living room and arched window">
           <img src="assets/img/living-room-interior-painting-900.webp" width="900" height="675" alt="Living room with arched window, crown molding and warm white walls" style="object-position: 50% 50%" loading="lazy" decoding="async">
+          <span class="tile__cap"><span class="tile__t">Living room and arched window</span><span class="tile__d">Warm white walls under crisp crown molding.</span></span>
         </button>
         <button class="tile tile--3" type="button" data-open="2" aria-label="View photo 3 of 9: Portico and red door">
           <img src="assets/img/red-door-portico-entry-900.webp" width="900" height="1200" alt="Charcoal shingle home with white portico columns and a red front door" style="object-position: 50% 44%" loading="lazy" decoding="async">
+          <span class="tile__cap"><span class="tile__t">Portico and red door</span><span class="tile__d">Charcoal shingles, white columns, one red door.</span></span>
         </button>
         <button class="tile tile--4" type="button" data-open="3" aria-label="View photo 4 of 9: Navy island, white perimeter">
           <img src="assets/img/kitchen-cabinets-navy-island-900.webp" width="900" height="675" alt="White kitchen with a navy cabinet island and black pendant lights" style="object-position: 50% 55%" loading="lazy" decoding="async">
+          <span class="tile__cap"><span class="tile__t">Navy island, white perimeter</span><span class="tile__d">Two-tone cabinets under black pendant lights.</span></span>
         </button>
         <button class="tile tile--5" type="button" data-open="4" aria-label="View photo 5 of 9: Brick entry and lamp post">
           <img src="assets/img/brick-entry-red-door-900.webp" width="900" height="1200" alt="Gray shingle home with a brick entry, red door and black lamp post" style="object-position: 44% 40%" loading="lazy" decoding="async">
+          <span class="tile__cap"><span class="tile__t">Brick entry and lamp post</span><span class="tile__d">Gray shingles, white trim and a bold red door.</span></span>
         </button>
         <button class="tile tile--6" type="button" data-open="5" aria-label="View photo 6 of 9: Island doors and brass pulls">
           <img src="assets/img/cabinet-refinishing-detail-900.webp" width="900" height="700" alt="Close view of a refinished navy island with brass pulls and gold bar stools" style="object-position: 50% 50%" loading="lazy" decoding="async">
+          <span class="tile__cap"><span class="tile__t">Island doors and brass pulls</span><span class="tile__d">The navy cabinet finish, seen up close.</span></span>
         </button>
         <button class="tile tile--7" type="button" data-open="6" aria-label="View photo 7 of 9: Dining room columns and trim">
           <img src="assets/img/dining-room-900.webp" width="900" height="506" alt="Dining room framed by white columns with a dark accent wall and wainscoting" style="object-position: 50% 50%" loading="lazy" decoding="async">
+          <span class="tile__cap"><span class="tile__t">Dining room columns and trim</span><span class="tile__d">A dark accent wall above white wainscoting.</span></span>
         </button>
         <button class="tile tile--8" type="button" data-open="7" aria-label="View photo 8 of 9: Navy colonial, crew on site">
           <img src="assets/img/exterior-painting-crew-navy-colonial-900.webp" width="900" height="675" alt="Aureon painters on ladders finishing a navy colonial with white trim" style="object-position: 50% 45%" loading="lazy" decoding="async">
+          <span class="tile__cap"><span class="tile__t">Navy colonial, crew on site</span><span class="tile__d">Our painters finishing the siding and white trim.</span></span>
         </button>
         <button class="tile tile--9" type="button" data-open="8" aria-label="View photo 9 of 9: Cedar post and black railing">
           <img src="assets/img/crew-exterior-900.webp" width="900" height="1200" alt="Covered porch with a stained cedar post, black railing and stone veneer" style="object-position: 50% 50%" loading="lazy" decoding="async">
+          <span class="tile__cap"><span class="tile__t">Cedar post and black railing</span><span class="tile__d">Stained cedar beside a black railing and stone veneer.</span></span>
         </button>
       </div>
       <div class="work__foot">
@@ -304,19 +384,20 @@
     <div class="morph morph--lb" data-morph data-morph-fit="contain" data-morph-autoplay="0" data-morph-keys="0" data-morph-reveal="0" role="region" aria-roledescription="carousel" aria-label="Project photos">
       <div class="morph__stage">
         <div class="morph__fallback" data-morph-fallback>
-        <img class="is-on" src="assets/img/foyer-columns-interior-painting-900.webp" width="900" height="1200" alt="Two-story foyer with fluted white columns, coffered ceiling and freshly painted trim" loading="lazy" decoding="async">
-        <img src="assets/img/living-room-interior-painting-900.webp" width="900" height="675" alt="Living room with arched window, crown molding and warm white walls" loading="lazy" decoding="async">
-        <img src="assets/img/red-door-portico-entry-900.webp" width="900" height="1200" alt="Charcoal shingle home with white portico columns and a red front door" loading="lazy" decoding="async">
-        <img src="assets/img/kitchen-cabinets-navy-island-900.webp" width="900" height="675" alt="White kitchen with a navy cabinet island and black pendant lights" loading="lazy" decoding="async">
-        <img src="assets/img/brick-entry-red-door-900.webp" width="900" height="1200" alt="Gray shingle home with a brick entry, red door and black lamp post" loading="lazy" decoding="async">
-        <img src="assets/img/cabinet-refinishing-detail-900.webp" width="900" height="700" alt="Close view of a refinished navy island with brass pulls and gold bar stools" loading="lazy" decoding="async">
-        <img src="assets/img/dining-room-900.webp" width="900" height="506" alt="Dining room framed by white columns with a dark accent wall and wainscoting" loading="lazy" decoding="async">
-        <img src="assets/img/exterior-painting-crew-navy-colonial-900.webp" width="900" height="675" alt="Aureon painters on ladders finishing a navy colonial with white trim" loading="lazy" decoding="async">
-        <img src="assets/img/crew-exterior-900.webp" width="900" height="1200" alt="Covered porch with a stained cedar post, black railing and stone veneer" loading="lazy" decoding="async">
+        <img data-title="Two-story foyer" data-desc="Fluted columns, coffered ceiling and fresh white trim." class="is-on" src="assets/img/foyer-columns-interior-painting-900.webp" width="900" height="1200" alt="Two-story foyer with fluted white columns, coffered ceiling and freshly painted trim" loading="lazy" decoding="async">
+        <img data-title="Living room and arched window" data-desc="Warm white walls under crisp crown molding." src="assets/img/living-room-interior-painting-900.webp" width="900" height="675" alt="Living room with arched window, crown molding and warm white walls" loading="lazy" decoding="async">
+        <img data-title="Portico and red door" data-desc="Charcoal shingles, white columns, one red door." src="assets/img/red-door-portico-entry-900.webp" width="900" height="1200" alt="Charcoal shingle home with white portico columns and a red front door" loading="lazy" decoding="async">
+        <img data-title="Navy island, white perimeter" data-desc="Two-tone cabinets under black pendant lights." src="assets/img/kitchen-cabinets-navy-island-900.webp" width="900" height="675" alt="White kitchen with a navy cabinet island and black pendant lights" loading="lazy" decoding="async">
+        <img data-title="Brick entry and lamp post" data-desc="Gray shingles, white trim and a bold red door." src="assets/img/brick-entry-red-door-900.webp" width="900" height="1200" alt="Gray shingle home with a brick entry, red door and black lamp post" loading="lazy" decoding="async">
+        <img data-title="Island doors and brass pulls" data-desc="The navy cabinet finish, seen up close." src="assets/img/cabinet-refinishing-detail-900.webp" width="900" height="700" alt="Close view of a refinished navy island with brass pulls and gold bar stools" loading="lazy" decoding="async">
+        <img data-title="Dining room columns and trim" data-desc="A dark accent wall above white wainscoting." src="assets/img/dining-room-900.webp" width="900" height="506" alt="Dining room framed by white columns with a dark accent wall and wainscoting" loading="lazy" decoding="async">
+        <img data-title="Navy colonial, crew on site" data-desc="Our painters finishing the siding and white trim." src="assets/img/exterior-painting-crew-navy-colonial-900.webp" width="900" height="675" alt="Aureon painters on ladders finishing a navy colonial with white trim" loading="lazy" decoding="async">
+        <img data-title="Cedar post and black railing" data-desc="Stained cedar beside a black railing and stone veneer." src="assets/img/crew-exterior-900.webp" width="900" height="1200" alt="Covered porch with a stained cedar post, black railing and stone veneer" loading="lazy" decoding="async">
         </div>
         <canvas class="morph__gl" data-morph-canvas aria-hidden="true"></canvas>
         <span class="morph__cursor" data-morph-cursor aria-hidden="true"><svg class="ic"><use href="#i-arrow"/></svg></span>
       </div>
+      <p class="morph__cap"><b data-morph-t>Two-story foyer</b> <span data-morph-d>Fluted columns, coffered ceiling and fresh white trim.</span></p>
       <div class="morph__bar">
         <p class="morph__count" aria-hidden="true"><span class="morph__n" data-morph-n>01</span><span class="morph__of">/ 09</span></p>
         <ul class="morph__thumbs" role="list">
@@ -583,7 +664,7 @@
   { "imports": { "three": "./js/vendor/three.module.min.js", "three/addons/": "./js/vendor/three-addons/" } }
 </script>
 <script src="js/antispam.js" defer></script>
-<script type="module" src="js/morph-gallery.js?v=3"></script>
-<script type="module" src="js/main.js?v=7"></script>
+<script type="module" src="js/morph-gallery.js?v=4"></script>
+<script type="module" src="js/main.js?v=8"></script>
 </body>
 </html>
