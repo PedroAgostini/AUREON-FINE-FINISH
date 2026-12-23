@@ -1,645 +1,460 @@
-/* Aureon Fine Finish · site behavior */
-(() => {
-  const root = document.documentElement;
-  root.classList.add('js');
+/* Aureon home: scroll, motion, 3D loading, estimate form.
+   GSAP, ScrollTrigger and Lenis load as deferred globals before this module runs. */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const html = document.documentElement;
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const { gsap, ScrollTrigger, Lenis } = window;
+const hasGsap = !!(gsap && ScrollTrigger);
 
-  /* Real Google reviews go here once collected. Never invent reviews.
-     Shape: { text: "Quote from the review", name: "First name L.", town: "Town, MA" } */
-  const REVIEWS = [
-    /* Excerpts copied word for word from Aureon's Google Business Profile (5 of 25 visible without sign-in).
-       "…" marks a cut. "town" holds the project described in the review, since towns are not public. */
-    { name: 'Robert F.', town: 'Brick whitewash, front door and railings', text: 'Thiago and his team did an amazing job whitewashing the brick on my home, as well as painting the front door - and without being asked they surprised me by painting the iron handrails on my front step to match the door! … The work was clean and efficient, and I would absolutely recommend Aureon Fine Finish for any painting needs.' },
-    { name: 'Deanna D.', town: 'Exterior painting and staining', text: 'They were extremely reliable showing up for the job, very pleasant and friendly to work with, clean and organized, and they did a wonderful job with the exterior painting and staining. They matched the colors we needed and did an impeccable job with the finish work.' },
-    { name: 'Deborah O.', town: 'Interior, exterior and a 1940 bathroom', text: 'Outstanding work on interior painting, exterior painting, and complete renovation of a 1940 bathroom from the studs. … The results are Impeccable with extra attention to problems ignored by previous contractors.' },
-    { name: 'Margarita B.', town: 'Fence, doors, ceilings and railings', text: 'This was a complex job that involved a large fence, handcrafted doors and ceilings, and intricate railings and cable rails. The team was professional and meticulous, and the end result is stunning.' },
-    { name: 'Trish M.', town: 'Wood porches and floors', text: 'Needed our wood porches and floors done and we are so glad we hired you!! … Easy to deal with, outstanding work with care absolutely no hassle and very reasonable price.' },
-  ];
+function webglOK() {
+  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
+}
+const canGL = webglOK();
+if (!canGL) html.classList.add('no-webgl');
 
-  const $ = (s, c = document) => c.querySelector(s);
-  const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+/* ---------------- smooth scroll ---------------- */
+let lenis = null;
+if (hasGsap) {
+  gsap.registerPlugin(ScrollTrigger);
+  if (!reduce && Lenis) {
+    lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((t) => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+  }
+}
 
-  const y = $('[data-year]');
-  if (y) y.textContent = new Date().getFullYear();
+/* ---------------- header, menu, anchors ---------------- */
+const hdr = $('[data-hdr]');
+const burger = $('[data-burger]');
+const nav = $('#nav');
+let lastY = scrollY;
+function onScroll() {
+  const y = scrollY;
+  hdr.classList.toggle('is-solid', y > 40);
+  const open = burger.getAttribute('aria-expanded') === 'true';
+  hdr.classList.toggle('is-hidden', !open && y > innerHeight * 0.9 && y > lastY + 2);
+  if (y < lastY - 2) hdr.classList.remove('is-hidden');
+  lastY = y;
+}
+addEventListener('scroll', onScroll, { passive: true });
+onScroll();
 
-  /* nav: scrolled state + mobile menu */
-  const nav = $('[data-nav]');
-  const toggle = $('[data-menu-toggle]');
-  const menu = $('[data-menu]');
-  const setMenu = (open) => {
-    toggle.setAttribute('aria-expanded', String(open));
-    menu.hidden = !open;
-    $('[data-icon-open]', toggle).toggleAttribute('hidden', open);
-    $('[data-icon-close]', toggle).toggleAttribute('hidden', !open);
+function setMenu(open) {
+  burger.setAttribute('aria-expanded', String(open));
+  nav.classList.toggle('is-open', open);
+  hdr.classList.toggle('is-open', open);
+  if (lenis) open ? lenis.stop() : lenis.start();
+}
+burger.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('is-open')) { setMenu(false); burger.focus(); } });
+
+$$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+  const id = a.getAttribute('href');
+  const el = id === '#top' ? document.body : $(id);
+  if (!el) return;
+  e.preventDefault();
+  setMenu(false);
+  if (a.dataset.pick) pickService(a.dataset.pick);
+  if (lenis) lenis.scrollTo(id === '#top' ? 0 : el, { offset: id === '#estimate' ? -90 : 0, duration: 1.4 });
+  else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  if (id === '#estimate') setTimeout(() => $('[data-step].is-on input:not([type=hidden])')?.focus({ preventScroll: true }), lenis ? 1450 : 500);
+}));
+
+/* section highlighting in the nav */
+const navLinks = $$('.nav a[href^="#"]');
+const navObs = new IntersectionObserver((entries) => entries.forEach((en) => {
+  if (!en.isIntersecting) return;
+  navLinks.forEach((l) => l.classList.toggle('is-here', l.getAttribute('href') === '#' + en.target.id));
+}), { rootMargin: '-45% 0px -50% 0px' });
+['standard', 'work', 'services', 'reviews', 'faq'].forEach((id) => { const el = document.getElementById(id); if (el) navObs.observe(el); });
+
+/* ---------------- hero video ---------------- */
+const video = $('[data-hero-video]');
+if (video) {
+  const saveData = navigator.connection?.saveData;
+  if (reduce || saveData) { video.removeAttribute('autoplay'); video.pause(); }
+  else video.play?.().catch(() => {});
+}
+
+/* ---------------- entrance ---------------- */
+/* The hero opens from a framed window while the footage settles, the header drops in
+   and the headline lines rise out of their masks. On the first visit of a session it
+   follows the loader, where the mark draws itself (CSS, see .intro). */
+function heroIn() {
+  if (!hasGsap || reduce) return;
+  gsap.timeline({ defaults: { ease: 'expo.out' } })
+    .fromTo('[data-hero-media]', { clipPath: 'inset(9% 7% 9% 7%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'expo.inOut', clearProps: 'clipPath' }, 0)
+    .from('.hero__video', { scale: 1.28, duration: 2.2 }, 0)
+    .from('.hero__frame', { opacity: 0, scale: 1.04, duration: 1.6 }, 0.6)
+    .from('.hdr', { yPercent: -100, opacity: 0, duration: 1.1, clearProps: 'transform,opacity' }, 0.6)
+    .from('.hero__title .ln > *', { yPercent: 110, duration: 1.3, stagger: 0.12 }, 0.55)
+    .from(['.hero__lead', '.hero__acts', '.hero__rail'], { y: 22, opacity: 0, duration: 1.1, stagger: 0.1 }, 0.85);
+}
+if (html.classList.contains('has-intro')) {
+  html.classList.add('intro-lock');
+  lenis?.stop();
+  /* the mark needs about 1.5s once it starts drawing (see the inline script after
+     .intro); a slow script load never adds to it. Fonts get a little longer. */
+  const drawn = (window.__introGo || Promise.resolve()).then(() => new Promise((r) => setTimeout(r, Math.max(0, (window.__introAt || 0) + 1550 - performance.now()))));
+  const fonts = Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 2600))]);
+  Promise.all([drawn, fonts]).then(() => {
+    html.classList.add('is-loaded');
+    html.classList.remove('intro-lock');
+    lenis?.start();
+    try { sessionStorage.setItem('aureon-intro', '1'); } catch {}
+    heroIn();
+  });
+} else heroIn();
+
+/* ---------------- ribbon: enough copies to cover the screen plus the one leaving ---------------- */
+const track = $('[data-ribbon]');
+let period = 0;
+if (track) {
+  const set = track.firstElementChild;
+  const fill = () => {
+    period = set.getBoundingClientRect().width;
+    if (!period) return;
+    const need = Math.ceil(innerWidth / period) + 1;
+    while (track.children.length < need) track.append(set.cloneNode(true));
   };
-  toggle?.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
-  menu?.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') { setMenu(false); toggle.focus(); }
+  fill();
+  new ResizeObserver(fill).observe(set);
+  addEventListener('resize', fill);
+}
+
+/* ---------------- motion ---------------- */
+if (hasGsap && !reduce) {
+  html.classList.add('js-motion');
+
+  /* hero: the footage slows and deepens as it leaves */
+  gsap.to('[data-hero-media]', { yPercent: 18, scale: 1.08, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to('.hero__body', { y: -90, opacity: 0.15, ease: 'none', scrollTrigger: { trigger: '.hero', start: '35% top', end: 'bottom top', scrub: true } });
+
+  /* reveals */
+  ScrollTrigger.batch('[data-reveal]', { start: 'top 88%', once: true, onEnter: (els) => els.forEach((el, i) => setTimeout(() => el.classList.add('is-in'), i * 90)) });
+
+  /* image drift inside its frame */
+  $$('[data-par]').forEach((img) => {
+    const box = img.closest('.why__photo, .close') || img.parentElement;
+    gsap.fromTo(img, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: box, start: 'top bottom', end: 'bottom top', scrub: true } });
   });
 
-  /* mobile dock: show after the hero, hide over the form */
-  const dock = $('[data-dock]');
-  const estimate = $('#estimate');
-  let formVisible = false;
-  let lastY = window.scrollY;
-  function onScroll() {
-    const sy = window.scrollY;
-    nav?.classList.toggle('is-scrolled', sy > 24);
-    /* hide on scroll down, return on scroll up */
-    const dy = sy - lastY;
-    if (Math.abs(dy) > 6) {
-      const keep = sy < 120 || toggle?.getAttribute('aria-expanded') === 'true' || nav?.contains(document.activeElement);
-      nav?.classList.toggle('is-hidden', dy > 0 && !keep);
-      lastY = sy;
-    }
-    dock?.classList.toggle('is-on', sy > window.innerHeight * 0.7 && !formVisible);
+  /* ribbon: endless in both directions, scroll pushes it */
+  if (track) {
+    let x = 0, push = 1, dir = 1;
+    ScrollTrigger.create({ trigger: track, start: 'top bottom', end: 'bottom top', onUpdate: (s) => {
+      dir = s.direction < 0 ? -1 : 1;
+      push = Math.max(push, 1 + Math.min(4, Math.abs(s.getVelocity()) / 400));
+    } });
+    let speed = 1;
+    gsap.ticker.add((t, ms) => {
+      if (!period) return;
+      const dt = Math.min(ms, 64) / 1000;
+      push += (1 - push) * Math.min(1, dt * 2.5);
+      speed += (dir * push - speed) * Math.min(1, dt * 6);
+      x = (((x + speed * dt * Math.max(34, innerWidth * 0.032)) % period) + period) % period;
+      track.style.transform = `translate3d(${-x}px,0,0)`;
+    });
   }
-  if (estimate && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([e]) => { formVisible = e.isIntersecting; onScroll(); }, { threshold: 0.15 }).observe(estimate);
-  }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  nav?.addEventListener('focusin', () => nav.classList.remove('is-hidden'));
-  onScroll();
+  addEventListener('load', () => ScrollTrigger.refresh());
+}
 
-  /* reviews: real ones from REVIEWS. Until those exist, bracketed placeholders show the layout.
-     Placeholders are marked in the markup and must be replaced before launch. */
-  const list = $('[data-reviews]');
-  if (list) {
-    const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const star = '<svg><use href="#i-star"/></svg>';
-    const PLACEHOLDER = { text: '[Paste a real Google review here. Two to four sentences read best, ideally naming the room or surface that was painted.]', name: '[First name L.]', town: '[Town, MA]', ph: true };
-    const items = REVIEWS.length ? REVIEWS : Array.from({ length: 6 }, () => PLACEHOLDER);
-    list.innerHTML = items.map((r) => `
-      <figure class="review${r.ph ? ' review--placeholder' : ''}"${r.ph ? ' data-placeholder' : ''}>
-        <div class="review__top">
-          <span class="stars" role="img" aria-label="5 out of 5 stars">${star.repeat(5)}</span>
-          <span class="review__src">Google</span>
-        </div>
-        <blockquote>${esc(r.text)}</blockquote>
-        <figcaption>
-          <span class="review__av" aria-hidden="true">${r.ph ? '' : esc(r.name.trim().charAt(0))}</span>
-          <span class="review__who"><cite>${esc(r.name)}</cite>${r.town ? `<span>${esc(r.town)}</span>` : ''}</span>
-        </figcaption>
-      </figure>`).join('');
-  }
+/* ---------------- THE STANDARD: mark assembles on scroll ---------------- */
+const standard = $('[data-standard]');
+const beats = $$('[data-beat]');
+const word = $('[data-mark3d-word]');
+const BEAT_AT = [0, 0.3, 0.58];
+let mark = null;
 
-  /* service cards preselect the service in step one of the estimate form */
-  $$('[data-service]').forEach((a) => a.addEventListener('click', () => {
-    const group = $('[data-form]')?.elements.service;
-    if (group) group.value = a.dataset.service;
+function standardUI(p) {
+  let i = 0;
+  BEAT_AT.forEach((a, k) => { if (p >= a) i = k; });
+  beats.forEach((b, k) => { b.classList.toggle('is-on', k <= i); b.classList.toggle('is-now', k === i); });
+  if (word) {
+    const w = Math.min(1, Math.max(0, (p - 0.84) / 0.14));
+    word.style.opacity = w;
+    word.style.transform = `translateY(${(1 - w) * 18}px)`;
+    word.style.filter = `blur(${(1 - w) * 6}px) saturate(0.8) brightness(0.94)`;
+  }
+}
+
+function loadMark() {
+  return import('./logo3d.js').then(({ createMarkScene }) => createMarkScene($('[data-mark3d-canvas]')));
+}
+
+if (standard) {
+  if (!canGL) {
+    standard.classList.add('is-static');
+  } else if (reduce || !hasGsap) {
+    standard.classList.add('is-static');
+    loadMark().then((m) => { mark = m; m.jumpTo(1); }).catch(() => html.classList.add('no-webgl'));
+  } else {
+    let progress = 0, visible = false;
+    ScrollTrigger.create({
+      trigger: standard,
+      pin: '[data-standard-pin]',
+      start: 'top top',
+      end: () => '+=' + Math.round(innerHeight * (innerWidth < 960 ? 2.2 : 2.8)),
+      scrub: 0.6,
+      onUpdate: (self) => { progress = self.progress; standardUI(progress); mark?.setProgress(progress); },
+    });
+    standardUI(0);
+    new IntersectionObserver(([en]) => { visible = en.isIntersecting; mark?.setActive(visible); }, { rootMargin: '300px 0px' }).observe(standard);
+    standard.addEventListener('pointermove', (e) => {
+      if (!mark || e.pointerType !== 'mouse') return;
+      mark.setPointer((e.clientX / innerWidth) * 2 - 1, -((e.clientY / innerHeight) * 2 - 1));
+    });
+    /* start loading while the hero is on screen so the mark is ready on arrival */
+    const go = () => loadMark().then((m) => { mark = m; m.jumpTo(progress); m.setActive(visible); }).catch((err) => { console.warn('[Aureon] mark unavailable', err); html.classList.add('no-webgl'); standard.classList.add('is-static'); });
+    'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 1200 }) : setTimeout(go, 600);
+  }
+}
+
+/* ---------------- WORK: grid opens the dissolve viewer ---------------- */
+const lb = $('[data-lb]');
+const tiles = $$('[data-open]');
+if (lb && tiles.length && typeof lb.showModal === 'function') {
+  const viewer = $('[data-morph]', lb);
+  let opener = null;
+  tiles.forEach((t) => t.addEventListener('click', () => {
+    opener = t;
+    lb.showModal();
+    lenis?.stop();
+    viewer.__morph?.jump(+t.dataset.open);
+    requestAnimationFrame(() => viewer.__morph?.resize());
   }));
-
-  /* services index: hover/focus a row to swap the sticky photo */
-  const svcItems = $$('.svc__item');
-  const slides = $$('.svc__slide');
-  const setSvc = (key) => {
-    svcItems.forEach((i) => i.classList.toggle('is-active', i.dataset.svc === key));
-    slides.forEach((s) => {
-      const on = s.dataset.svc === key;
-      if (!on && s.classList.contains('is-active')) s.classList.add('was-active');
-      else if (on) s.classList.remove('was-active');
-      s.classList.toggle('is-active', on);
-    });
-    setTimeout(() => slides.forEach((s) => { if (!s.classList.contains('is-active')) s.classList.remove('was-active'); }), 950);
-  };
-  svcItems.forEach((i) => {
-    i.addEventListener('mouseenter', () => { if (matchMedia('(min-width: 1000px)').matches) setSvc(i.dataset.svc); });
-    i.addEventListener('focusin', () => setSvc(i.dataset.svc));
+  $('[data-lb-close]', lb).addEventListener('click', () => lb.close());
+  lb.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); viewer.__morph?.go(viewer.__morph.index - 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); viewer.__morph?.go(viewer.__morph.index + 1); }
   });
+  lb.addEventListener('close', () => { lenis?.start(); opener?.focus({ preventScroll: true }); });
+}
 
-  /* service-area map: real vector map (MapLibre + OpenFreeMap/OpenStreetMap), restyled in the brand palette,
-     loaded only when the section is near */
-  const TOWNS = {
-    Andover: [42.6583, -71.1368], Arlington: [42.4154, -71.1565], Boxford: [42.6612, -70.9967],
-    Brookline: [42.3318, -71.1212], Burlington: [42.5048, -71.1956], Lexington: [42.4473, -71.2245],
-    Lynnfield: [42.5387, -71.0481], Marblehead: [42.5001, -70.8578], Medford: [42.4184, -71.1062],
-    Melrose: [42.4584, -71.0662], Newton: [42.3370, -71.2092], Rockport: [42.6556, -70.6203],
-    Roslindale: [42.2832, -71.1270], Saugus: [42.4646, -71.0101], Stoneham: [42.4801, -71.0995],
-    Swampscott: [42.4709, -70.9176], Wakefield: [42.5065, -71.0726], 'West Roxbury': [42.2793, -71.1495],
-  };
-  const HQ = 'Saugus';
-  const lngLat = (name) => [TOWNS[name][1], TOWNS[name][0]];
-  const mapEl = $('[data-map]');
-  const buttons = $$('[data-towns] button');
-  const card = $('.areas__card');
-  const wideMap = matchMedia('(min-width: 900px)');
-  let map = null, markers = {}, active = null, allBounds = null;
+/* ---------------- REVIEWS: cards ----------------
+   The gold stroke behind each key phrase paints in the first time its card
+   is mostly on screen (on phones that includes swiping it into view). */
+const rev = $('#reviews');
+const rvCards = $$('[data-rv-panel]');
+if (rev && rvCards.length) {
+  const seen = new IntersectionObserver((entries) => entries.forEach((en) => {
+    if (en.isIntersecting) { en.target.classList.add('is-seen'); seen.unobserve(en.target); }
+  }), { threshold: 0.35 });
+  rvCards.forEach((c) => seen.observe(c));
+  rev.classList.add('is-ready');
+}
 
-  /* keep pins clear of the overlaid card on wide screens */
-  const pad = () => (wideMap.matches && card
-    ? { top: 110, bottom: 70, left: 70, right: card.offsetWidth + 110 }
-    : { top: 36, bottom: 70, left: 28, right: 28 });
+/* ---------------- SERVICES: 3D viewer ---------------- */
+const COPY = {
+  interior: { name: 'Interior Painting', fallback: 'assets/img/living-room-interior-painting-900.webp', steps: [
+    'We read the walls, trim and existing paint, and mark every crack, patch and stain before we write the scope.',
+    'Furniture is covered, floors get drop cloths and every edge is masked before a brush comes out.',
+    'Cracks and holes are filled, sanded smooth and spot primed so the finish coat lies flat.',
+    'Two even coats, cut in by hand at the ceiling, trim and corners. Here the accent wall goes deep navy.',
+    'Tape and covers come off, the room is cleaned and we walk it with you before we call it done.'] },
+  exterior: { name: 'Exterior Painting', fallback: 'assets/img/red-door-portico-entry-900.webp', steps: [
+    'We walk the siding, trim and weather side of the house and mark peeling paint and bare wood.',
+    'Shrubs and walkways are covered, windows protected and ladders set where they will not mark the house.',
+    'Loose paint is scraped, edges feathered and bare spots primed so the new coat bonds and lasts.',
+    'Siding goes on side to side with attention to every lap, then trim, shutters and the front door.',
+    'Covers come down, the site is cleaned and the porch lights come on over a finished house.'] },
+  cabinets: { name: 'Cabinet Refinishing', fallback: 'assets/img/kitchen-cabinets-navy-island-900.webp', steps: [
+    'We check the doors, boxes and old finish, and agree on the colors and sheen before anything comes apart.',
+    'Doors and drawers come off and get labeled. Counters, floors and appliances are covered.',
+    'Every surface is degreased and sanded so the new finish grips instead of peeling.',
+    'Bright white on the perimeter and a deep navy island, sprayed and brushed to a factory-smooth finish.',
+    'Doors go back on, aligned and adjusted, with new hardware set before the final walkthrough.'] },
+  deck: { name: 'Deck Finishing', fallback: 'assets/img/crew-exterior-900.webp', steps: [
+    'We check the boards, railings and stairs for weathering, loose fasteners and old coatings.',
+    'The house wall, planters and anything near the deck are covered before cleaning starts.',
+    'Boards are washed and sanded back to sound wood so the stain soaks in evenly.',
+    'Stain goes on with the grain, board by board, and the railing is painted to match the house.',
+    'A final pass for drips and edges, then the lanterns come on over a deck ready for the season.'] },
+};
+const STAGE_NAMES = ['Assess', 'Protect', 'Prepare', 'Apply', 'Refine'];
 
-  /* brand restyle of the OpenFreeMap "dark" style, layer by layer */
-  const C = { land: '#171717', water: '#0B0B0B', green: '#1C1C1C', town: '#1E1E1E', bldg: '#232323',
-    road: '#212121', roadHi: '#272727', motor: '#303030', rail: '#1E1E1E', line: '#353535',
-    label: '#999999', labelHi: '#CACACA', halo: '#171717' };
-  const restyle = () => {
-    const set = (id, prop, val) => { if (map.getLayer(id)) try { map.setPaintProperty(id, prop, val); } catch {} };
-    const hide = (id) => { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none'); };
-    map.getStyle().layers.forEach(({ id, type }) => {
-      if (id === 'background') return set(id, 'background-color', C.land);
-      if (/^water$|ice_shelf|glacier/.test(id)) return set(id, 'fill-color', C.water);
-      if (id === 'waterway') return set(id, 'line-color', C.water);
-      if (/wood|park/.test(id)) { set(id, 'fill-color', C.green); return set(id, 'fill-opacity', 0.55); }
-      if (/residential/.test(id)) { set(id, 'fill-color', C.town); return set(id, 'fill-opacity', 0.7); }
-      if (id === 'building') { set(id, 'fill-color', C.bldg); return set(id, 'fill-outline-color', C.bldg); }
-      if (/aeroway|pier/.test(id)) return set(id, type === 'fill' ? 'fill-color' : 'line-color', C.town);
-      if (/casing/.test(id)) { set(id, 'line-color', C.land); return set(id, 'line-opacity', 0.6); }
-      if (/motorway/.test(id) && type === 'line') { set(id, 'line-color', C.motor); return set(id, 'line-opacity', 0.85); }
-      if (/major/.test(id) && type === 'line') { set(id, 'line-color', C.roadHi); return set(id, 'line-opacity', 0.8); }
-      if (/highway|road/.test(id) && type === 'line') { set(id, 'line-color', C.road); return set(id, 'line-opacity', 0.75); }
-      if (/dashline/.test(id)) return set(id, 'line-color', C.land);
-      if (/rail/.test(id)) return set(id, 'line-color', C.rail);
-      if (/boundary/.test(id)) return set(id, 'line-color', C.line);
-      if (/oneway|highway_name|water_name/.test(id)) return hide(id);
-      if (type === 'symbol') {
-        /* our 18 towns carry their own pins and labels, so the base map stays quiet under them */
-        if (/^place_/.test(id)) set(id, 'text-opacity', ['case', ['in', ['coalesce', ['get', 'name_en'], ['get', 'name']], ['literal', Object.keys(TOWNS)]], 0, 1]);
-        set(id, 'text-color', /city|town/.test(id) ? C.labelHi : C.label);
-        set(id, 'text-halo-color', C.halo); set(id, 'text-halo-width', 1.4); set(id, 'text-halo-blur', 0.5);
-        set(id, 'icon-opacity', 0);
-      }
-    });
-  };
+const svc = $('[data-svc]');
+if (svc) {
+  const tabs = $$('.svc-tab', svc);
+  const stgs = $$('[data-stage]', svc);
+  const t = $('[data-stage-t]', svc), p = $('[data-stage-p]', svc);
+  const fallback = $('[data-viewer-fallback]', svc);
+  const playBtn = $('[data-stage-play]', svc);
+  const viewerEl = $('.viewer', svc);
+  let kind = 'interior', stage = 0, viewer = null, playTimer = 0;
 
-  /* a circle polygon (km radius) for the reach ring */
-  const ring = (center, km, n = 96) => {
-    const [lng, lat] = center, pts = [];
-    for (let i = 0; i <= n; i++) {
-      const a = (i / n) * 2 * Math.PI;
-      pts.push([lng + (km / (111.32 * Math.cos(lat * Math.PI / 180))) * Math.cos(a), lat + (km / 110.57) * Math.sin(a)]);
-    }
-    return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [pts] } };
-  };
-
-  const setActive = (town) => {
-    active = town;
-    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.town === town)));
-    Object.entries(markers).forEach(([name, m]) => m.getElement().classList.toggle('is-active', name === town));
-    mapEl?.classList.toggle('has-active', Boolean(town));
-    if (!map || !map.getLayer('routes')) return;
-    map.setPaintProperty('routes', 'line-opacity', town ? ['case', ['==', ['get', 'town'], town], 1, 0.12] : 0.55);
-    map.setPaintProperty('routes', 'line-width', town ? ['case', ['==', ['get', 'town'], town], 2.6, 1.2] : 1.3);
-    if (town) map.flyTo({ center: lngLat(town), zoom: 12.4, pitch: 50, bearing: -18, padding: pad(), speed: 0.9, curve: 1.5 });
-    else map.fitBounds(allBounds, { padding: pad(), pitch: 38, bearing: -12, duration: 1400 });
-  };
-
-  const initMap = () => {
-    if (map || !window.maplibregl || !mapEl) return;
-    allBounds = new maplibregl.LngLatBounds();
-    Object.keys(TOWNS).forEach((n) => allBounds.extend(lngLat(n)));
-    map = new maplibregl.Map({
-      container: mapEl,
-      style: 'https://tiles.openfreemap.org/styles/dark',
-      bounds: allBounds, fitBoundsOptions: { padding: pad() },
-      pitch: 38, bearing: -12, maxPitch: 60,
-      cooperativeGestures: true,       /* ctrl/cmd + scroll to zoom, two fingers to pan: page scroll is never trapped */
-      attributionControl: { compact: true },
-      dragRotate: true, keyboard: false,
-    });
-    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-left');
-
-    map.on('style.load', () => {
-      restyle();
-      map.addSource('reach', { type: 'geojson', data: ring(lngLat(HQ), 42) });
-      map.addLayer({ id: 'reach-fill', type: 'fill', source: 'reach', paint: { 'fill-color': '#D4A84B', 'fill-opacity': 0.04 } });
-      map.addLayer({ id: 'reach-line', type: 'line', source: 'reach', paint: { 'line-color': '#D4A84B', 'line-opacity': 0.55, 'line-width': 1.2, 'line-dasharray': [1, 3] } });
-      map.addSource('routes', { type: 'geojson', data: { type: 'FeatureCollection', features: Object.keys(TOWNS).filter((n) => n !== HQ).map((n) => ({
-        type: 'Feature', properties: { town: n }, geometry: { type: 'LineString', coordinates: [lngLat(HQ), lngLat(n)] } })) } });
-      map.addLayer({ id: 'routes', type: 'line', source: 'routes', layout: { 'line-cap': 'round' },
-        paint: { 'line-color': '#D4A84B', 'line-width': 1.3, 'line-opacity': 0, 'line-opacity-transition': { duration: 900 } } });
-      requestAnimationFrame(() => map.setPaintProperty('routes', 'line-opacity', 0.55));
-      map.fitBounds(allBounds, { padding: pad(), pitch: 38, bearing: -12, duration: 0 });
-    });
-
-    Object.keys(TOWNS).forEach((name, i) => {
-      const hq = name === HQ;
-      const el = document.createElement('div');
-      el.className = `mpin${hq ? ' mpin--hq' : ''}`;
-      el.innerHTML = `<span class="mpin__dot" style="--i:${i}"></span><span class="mpin__label">${hq ? 'Saugus HQ' : name}</span>`;
-      el.addEventListener('click', (e) => { e.stopPropagation(); setActive(active === name ? null : name); });
-      markers[name] = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(lngLat(name)).addTo(map);
-    });
-
-    let t;
-    addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (!active) map.fitBounds(allBounds, { padding: pad(), duration: 0 }); }, 200); });
-    map.once('load', () => { mapEl.classList.add('is-ready'); if (active) setActive(active); });
-  };
-
-  const loadMap = () => {
-    if (window.maplibregl) return initMap();
-    const css = document.createElement('link');
-    css.rel = 'stylesheet'; css.href = 'assets/vendor/maplibre/maplibre-gl.css';
-    document.head.append(css);
-    const js = document.createElement('script');
-    js.src = 'assets/vendor/maplibre/maplibre-gl.js';
-    js.onload = initMap;
-    document.head.append(js);
-  };
-  if (mapEl) {
-    /* position check instead of an observer: proven reliable on this page */
-    const near = () => {
-      if (mapEl.getBoundingClientRect().top > innerHeight + 900) return;
-      removeEventListener('scroll', near); removeEventListener('resize', near);
-      loadMap();
-    };
-    addEventListener('scroll', near, { passive: true });
-    addEventListener('resize', near);
-    near();
+  function paint() {
+    t.textContent = STAGE_NAMES[stage];
+    p.textContent = COPY[kind].steps[stage];
+    stgs.forEach((b, i) => { b.classList.toggle('is-on', i === stage); b.classList.toggle('is-done', i < stage); b.setAttribute('aria-pressed', String(i === stage)); });
   }
-
-  buttons.forEach((b) => {
-    b.setAttribute('aria-pressed', 'false');
-    b.addEventListener('click', () => setActive(b.getAttribute('aria-pressed') === 'true' ? null : b.dataset.town));
-    b.addEventListener('mouseenter', () => markers[b.dataset.town]?.getElement().classList.add('is-hover'));
-    b.addEventListener('mouseleave', () => markers[b.dataset.town]?.getElement().classList.remove('is-hover'));
+  function setStage(i, fromPlay = false) {
+    stage = (i + 5) % 5;
+    if (!fromPlay) stopPlay();
+    paint();
+    viewer?.setStage(stage);
+  }
+  function setKind(k) {
+    kind = k;
+    tabs.forEach((b) => { const on = b.dataset.kind === k; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+    fallback.src = COPY[k].fallback;
+    paint();
+    viewer?.setKind(k);
+  }
+  function stopPlay() { clearInterval(playTimer); playTimer = 0; playBtn.setAttribute('aria-pressed', 'false'); playBtn.textContent = 'Play all stages'; }
+  playBtn.addEventListener('click', () => {
+    if (playTimer) return stopPlay();
+    playBtn.setAttribute('aria-pressed', 'true'); playBtn.textContent = 'Pause';
+    setStage(0, true);
+    playTimer = setInterval(() => { if (stage === 4) return stopPlay(); setStage(stage + 1, true); }, 2600);
   });
 
-  /* form: attribution + validation + async submit */
-  const form = $('[data-form]');
-  if (!form) return;
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => { stopPlay(); setKind(b.dataset.kind); setStage(0); });
+    b.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      const nb = tabs[(i + d + tabs.length) % tabs.length];
+      nb.focus(); nb.click();
+    });
+  });
+  stgs.forEach((b) => b.addEventListener('click', () => setStage(+b.dataset.stage)));
+  $('[data-stage-prev]', svc).addEventListener('click', () => setStage(stage - 1));
+  $('[data-stage-next]', svc).addEventListener('click', () => setStage(stage + 1));
+  $('[data-viewer-canvas]', svc).addEventListener('pointerdown', () => viewerEl.classList.add('is-touched'), { once: true });
+  paint();
+
+  if (canGL) {
+    let started = false, visible = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      import('./service3d.js').then(({ createViewer }) => {
+        viewer = createViewer($('[data-viewer-canvas]', svc));
+        viewer.setKind(kind, { instant: true });
+        viewer.setStage(stage, { instant: true });
+        viewer.setActive(visible);
+      }).catch((err) => { console.warn('[Aureon] viewer unavailable', err); html.classList.add('no-webgl'); });
+    };
+    new IntersectionObserver(([en]) => {
+      visible = en.isIntersecting;
+      if (visible) start();
+      viewer?.setActive(visible);
+    }, { rootMargin: '600px 0px' }).observe(svc);
+    /* auto play once the first time the viewer is mostly on screen */
+    if (!reduce) {
+      const once = new IntersectionObserver(([en]) => {
+        if (en.intersectionRatio > 0.55) { once.disconnect(); setTimeout(() => { if (stage === 0 && !playTimer) playBtn.click(); }, 900); }
+      }, { threshold: [0.55] });
+      once.observe($('.viewer', svc));
+    }
+  }
+}
+
+/* ---------------- estimate form ---------------- */
+const form = $('[data-form]');
+function pickService(v) {
+  const r = form && $$('input[name="service"]', form).find((i) => i.value === v);
+  if (r) r.checked = true;
+}
+if (form) {
+  const steps = $$('[data-step]', form);
+  const prog = $('[data-prog]', form);
+  const progLabels = $$('.form__prog span', form);
+  const label = $('[data-step-label]', form);
+  const back = $('[data-back]', form), next = $('[data-next]', form), submit = $('[data-submit]', form);
+  const status = $('[data-status]', form), done = $('[data-done]', form);
+  let cur = 0;
 
   const params = new URLSearchParams(location.search);
-  const store = (k, v) => { try { if (v) sessionStorage.setItem(k, v); return sessionStorage.getItem(k) || ''; } catch { return v || ''; } };
-  $$('[data-utm]', form).forEach((input) => { input.value = store('aff_' + input.dataset.utm, params.get(input.dataset.utm)); });
-  const ref = $('[data-referrer]', form);
-  if (ref) ref.value = store('aff_ref', document.referrer && !document.referrer.includes(location.host) ? document.referrer : '');
+  $$('[data-utm]', form).forEach((i) => { i.value = params.get(i.dataset.utm) || ''; });
 
   const rules = {
-    service: (v) => v !== '',
+    service: () => !!form.querySelector('input[name="service"]:checked'),
     zip: (v) => /^\d{5}$/.test(v.trim()),
     name: (v) => v.trim().length > 1,
-    phone: (v) => v.replace(/\D/g, '').length >= 10,
+    phone: (v) => v.replace(/\D/g, '').replace(/^1/, '').length === 10,
     email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()),
   };
-  /* works for text inputs and radio groups (RadioNodeList) alike */
-  const check = (name) => {
-    const el = form.elements[name];
-    const ok = rules[name](el.value || '');
-    const target = el instanceof RadioNodeList ? $(`[data-group="${name}"]`, form) : el;
-    target?.setAttribute('aria-invalid', String(!ok));
-    const err = document.getElementById('e-' + name);
-    if (err) err.hidden = ok;
+  function check(stepEl) {
+    let ok = true, first = null;
+    Object.keys(rules).forEach((k) => {
+      const err = $(`[data-err="${k}"]`, stepEl);
+      if (!err) return;
+      const input = form.elements[k];
+      const val = input && input.value !== undefined ? input.value : '';
+      const good = rules[k](val);
+      err.classList.toggle('is-on', !good);
+      const fld = err.closest('.fld');
+      fld?.classList.toggle('is-invalid', !good);
+      const el = k === 'service' ? $$('input[name="service"]', form)[0] : form.elements[k];
+      el?.setAttribute?.('aria-invalid', String(!good));
+      if (!good) { ok = false; first = first || el; }
+    });
+    first?.focus();
     return ok;
-  };
-  Object.keys(rules).forEach((n) => {
-    const el = form.elements[n];
-    if (el instanceof RadioNodeList) {
-      [...el].forEach((r) => r.addEventListener('change', () => check(n)));
-      return;
-    }
-    el?.addEventListener('blur', () => { if (el.value) check(n); });
-    el?.addEventListener('input', () => { if (el.getAttribute('aria-invalid') === 'true') check(n); });
-  });
-
-  /* steps */
-  const steps = $$('[data-step]', form);
-  const prog = $$('[data-fprog] li', form);
-  const say = $('[data-step-say]', form);
-  const stepRules = steps.map((st) => Object.keys(rules).filter((n) => {
-    const el = form.elements[n];
-    const node = el instanceof RadioNodeList ? el[0] : el;
-    return node && st.contains(node);
-  }));
-  let cur = 0;
-  const show = (i, focus = true) => {
+  }
+  function show(i) {
     cur = i;
-    steps.forEach((st, k) => st.classList.toggle('is-current', k === i));
-    prog.forEach((li, k) => { li.classList.toggle('is-current', k === i); li.classList.toggle('is-done', k < i); });
-    form.style.setProperty('--fp', String(i / (steps.length - 1)));
-    if (say) say.textContent = `Step ${i + 1} of ${steps.length}`;
-    if (focus) {
-      const title = $('.fstep__title', steps[i]);
-      title?.focus({ preventScroll: true });
-      const top = form.getBoundingClientRect().top;
-      if (top < 80) scrollTo({ top: scrollY + top - 110, behavior: 'smooth' });
-    }
-    (window.dataLayer = window.dataLayer || []).push({ event: 'estimate_step', step: i + 1 });
-  };
-  const validStep = (i) => {
-    const bad = stepRules[i].filter((n) => !check(n));
-    if (bad.length) {
-      const el = form.elements[bad[0]];
-      (el instanceof RadioNodeList ? el[0] : el).focus();
-    }
-    return !bad.length;
-  };
-  $$('[data-next]', form).forEach((b) => b.addEventListener('click', () => { if (validStep(cur)) show(cur + 1); }));
-  $$('[data-back]', form).forEach((b) => b.addEventListener('click', () => show(cur - 1)));
-  form.classList.add('is-stepped');
-  show(0, false);
-
-  const status = $('[data-status]', form);
-  const btn = $('[data-submit]', form);
-  const label = $('[data-submit-label]', form);
-  const done = $('[data-done]', form);
-  const setStatus = (msg, kind) => { status.textContent = msg; status.className = 'form__status' + (kind ? ' is-' + kind : ''); };
+    steps.forEach((s, k) => { s.hidden = k !== i; s.classList.toggle('is-on', k === i); });
+    progLabels.forEach((l, k) => l.classList.toggle('is-on', k <= i));
+    prog.style.width = `${((i + 1) / 3) * 100}%`;
+    label.textContent = `Step ${i + 1} of 3`;
+    back.hidden = i === 0;
+    next.hidden = i === 2;
+    submit.hidden = i !== 2;
+    $('input:not([type=hidden]):not(.hp), textarea', steps[i])?.focus({ preventScroll: true });
+  }
+  next.addEventListener('click', () => { if (check(steps[cur])) show(cur + 1); });
+  back.addEventListener('click', () => show(cur - 1));
+  form.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.tagName === 'INPUT' && cur < 2) { e.preventDefault(); next.click(); }
+  });
+  $('#f-phone', form)?.addEventListener('input', (e) => {
+    const d = e.target.value.replace(/\D/g, '').replace(/^1/, '').slice(0, 10);
+    e.target.value = d.length > 6 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : d.length > 3 ? `(${d.slice(0, 3)}) ${d.slice(3)}` : d;
+  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    /* Enter inside an early step moves forward instead of submitting */
-    if (cur < steps.length - 1) { if (validStep(cur)) show(cur + 1); return; }
-    for (let i = 0; i < steps.length; i++) {
-      if (!validStep(i)) {
-        if (i !== cur) { show(i); validStep(i); } else setStatus('Please fix the highlighted fields.', 'err');
-        return;
-      }
-    }
-
-    /* antispam (js/antispam.js): drop bot submissions but show them the normal success state */
-    const spam = window.AureonAntispam?.verdict();
-    if (spam) {
-      steps.forEach((st) => st.classList.remove('is-current'));
-      $('[data-fprog]', form)?.setAttribute('hidden', '');
-      done.hidden = false;
-      return;
-    }
-
-    btn.disabled = true;
-    label.textContent = 'Sending...';
-    setStatus('', '');
+    if (!check(steps[2])) return;
+    status.textContent = '';
+    const finish = () => {
+      $$('.form__prog, [data-step], .form__nav, .form__fine, [data-status]', form).forEach((el) => (el.hidden = true));
+      done.hidden = false; done.focus();
+      (window.dataLayer = window.dataLayer || []).push({ event: 'estimate_submit' });
+    };
+    if (window.AureonAntispam?.verdict()) { finish(); return; }
+    form.classList.add('is-sending');
+    submit.firstChild.textContent = 'Sending ';
     try {
       const res = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.success === false) throw new Error(data.message || 'Request failed');
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.success === false) throw new Error(json.message || 'send failed');
       window.AureonAntispam?.record();
-      form.reset();
-      steps.forEach((st) => st.classList.remove('is-current'));
-      $('[data-fprog]', form)?.setAttribute('hidden', '');
-      done.hidden = false;
-      done.focus();
-      (window.dataLayer = window.dataLayer || []).push({ event: 'generate_lead', form: 'estimate' });
+      finish();
     } catch {
-      setStatus('Something went wrong on our end. Please call (781) 813-9906 or try again.', 'err');
-      label.textContent = 'Request My Free Estimate';
-      btn.disabled = false;
+      status.textContent = 'We could not send your request. Please call (781) 813-9906 or try again in a minute.';
+    } finally {
+      form.classList.remove('is-sending');
+      submit.firstChild.textContent = 'Request my estimate ';
     }
   });
-})();
+}
 
-/* Motion: intro, reveals, kinetic band, timeline, hero parallax */
-(() => {
-  const root = document.documentElement;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---------------- mobile dock ---------------- */
+const dock = $('[data-dock]');
+if (dock) {
+  let pastHero = false, onForm = false;
+  const quiet = new Set(); /* sections that carry their own moment or their own CTA */
+  const sync = () => dock.classList.toggle('is-on', pastHero && !onForm && !quiet.size);
+  new IntersectionObserver(([en]) => { pastHero = !en.isIntersecting; sync(); }).observe($('.hero'));
+  new IntersectionObserver(([en]) => { onForm = en.isIntersecting; sync(); }, { threshold: 0.1 }).observe($('#estimate'));
+  const qObs = new IntersectionObserver((ens) => { ens.forEach((en) => (en.isIntersecting ? quiet.add(en.target) : quiet.delete(en.target))); sync(); }, { rootMargin: '-35% 0px -35% 0px' });
+  [$('#standard'), $('.close')].forEach((el) => el && qObs.observe(el));
+}
 
-  /* intro: runs once per session, then removes itself */
-  const intro = document.querySelector('[data-intro]');
-  const endIntro = () => {
-    root.classList.add('intro-done');
-    intro?.remove();
-    try { sessionStorage.setItem('aureon-intro', '1'); } catch {}
-  };
-  if (root.classList.contains('has-intro') && intro) {
-    intro.addEventListener('animationend', (e) => { if (e.target === intro) endIntro(); });
-    setTimeout(endIntro, 3200); /* safety net */
-  } else {
-    intro?.remove();
-  }
-
-  /* one-shot reveals: photos (roller wipe), heading brushstrokes, map pins.
-     Checked by position on every frame, so it never depends on observer timing. */
-  let pending = [...document.querySelectorAll('[data-reveal], .h2, #areas')];
-  const revealRead = () => {             /* read phase: returns elements to reveal */
-    if (!pending.length) return null;
-    const limit = innerHeight * 0.9, hit = [];
-    pending = pending.filter((t) => (t.getBoundingClientRect().top < limit ? (hit.push(t), false) : true));
-    return hit;
-  };
-  const revealWrite = (hit) => hit?.forEach((t) => t.classList.add('is-in'));
-  if (reduce) pending.forEach((t) => t.classList.add('is-in'));
-  else revealWrite(revealRead());
-
-  /* portfolio gallery: pinned + scroll-driven on wide screens, native swipe otherwise */
-  const gal = document.querySelector('[data-gallery]');
-  const galTrack = gal?.querySelector('[data-gal-track]');
-  const galView = gal?.querySelector('.gal__viewport');
-  const galItems = gal ? [...gal.querySelectorAll('.gal__item')] : [];
-  const galImgs = galItems.map((f) => f.querySelector('img'));
-  const wide = matchMedia('(min-width: 900px)');
-  let galDist = 0, galPinned = false, galGeo = [], galVW = 0, galX = 0;
-
-  const galMeasure = () => {
-    if (!gal || !galTrack) return;
-    galPinned = wide.matches && !reduce;
-    gal.classList.toggle('gal--pinned', galPinned);
-    if (galPinned) {
-      galVW = galView.clientWidth;
-      galDist = Math.max(0, galTrack.scrollWidth - galVW);
-      galGeo = galItems.map((f) => f.offsetLeft + f.offsetWidth / 2); /* centers, cached */
-      gal.style.height = `${innerHeight + galDist}px`;
-    } else {
-      galDist = 0;
-      gal.style.height = '';
-      galTrack.style.transform = '';
-      galImgs.forEach((img) => { if (img) img.style.transform = ''; });
-    }
-  };
-  if (gal && galTrack) {
-    galMeasure();
-    addEventListener('resize', galMeasure);
-    wide.addEventListener?.('change', galMeasure);
-    addEventListener('load', galMeasure);
-    document.fonts?.ready.then(galMeasure);
-    /* mouse drag on narrow windows: a native swipe row does not scroll with a mouse */
-    let drag = null;
-    galView.addEventListener('pointerdown', (e) => {
-      if (galPinned || e.pointerType !== 'mouse' || e.button !== 0) return;
-      drag = { x: e.clientX, left: galView.scrollLeft, moved: false, id: e.pointerId };
-    });
-    galView.addEventListener('pointermove', (e) => {
-      if (!drag) return;
-      const dx = e.clientX - drag.x;
-      if (!drag.moved && Math.abs(dx) < 6) return;
-      if (!drag.moved) {
-        drag.moved = true;
-        try { galView.setPointerCapture(drag.id); } catch {}
-        galView.classList.add('is-dragging');
-      }
-      galView.scrollLeft = drag.left - dx;
-    });
-    const dragEnd = () => {
-      if (!drag) return;
-      const moved = drag.moved;
-      drag = null;
-      if (!moved) return;
-      const edge = parseFloat(getComputedStyle(galView).scrollPaddingLeft) || 0;
-      const at = galView.scrollLeft + edge;
-      let target = 0, best = Infinity;
-      [...galTrack.children].forEach((el) => {
-        const d = Math.abs(el.offsetLeft - at);
-        if (d < best) { best = d; target = el.offsetLeft - edge; }
-      });
-      if (!galView.classList.contains('is-looping')) galView.scrollTo({ left: target, behavior: 'smooth' });
-      setTimeout(() => galView.classList.remove('is-dragging'), 450);
-      galView.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); }, { capture: true, once: true });
-      setTimeout(() => galView.dispatchEvent(new Event('click')), 0);
-    };
-    galView.addEventListener('pointerup', dragEnd);
-    galView.addEventListener('pointercancel', dragEnd);
-    galView.addEventListener('dragstart', (e) => e.preventDefault());
-
-    /* phones and narrow windows: endless row that drifts on its own and wraps without a seam.
-       Two hidden copies of the set follow the originals. The drift is a compositor animation
-       of the track (smooth, sub-pixel); swipes use native scrolling on top of it. */
-    if (!reduce) {
-      const originals = [...galTrack.children];
-      for (let k = 0; k < 2; k++) originals.forEach((el) => {
-        const c = el.cloneNode(true);
-        c.classList.add('gal__clone');
-        c.setAttribute('aria-hidden', 'true');
-        c.inert = true;
-        c.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
-        galTrack.appendChild(c);
-      });
-      const firstClone = galTrack.children[originals.length];
-      const SPEED = 34; /* px per second */
-      let setW = 0, anim = null, touching = false, seen = false, resumeT = 0;
-      const canRun = () => anim && seen && !touching && !drag && !galPinned;
-      const loopMeasure = () => {
-        galView.classList.toggle('is-looping', !galPinned);
-        if (galPinned) { anim?.cancel(); anim = null; return; }
-        const w = firstClone.offsetLeft - originals[0].offsetLeft;
-        if (!w || (w === setW && anim)) return;
-        const progress = anim ? (anim.currentTime % anim.effect.getTiming().duration) / anim.effect.getTiming().duration : 0;
-        anim?.cancel();
-        setW = w;
-        galView.scrollLeft = setW;
-        anim = galTrack.animate(
-          [{ transform: 'translate3d(0,0,0)' }, { transform: `translate3d(${-setW}px,0,0)` }],
-          { duration: (setW / SPEED) * 1000, iterations: Infinity, easing: 'linear' }
-        );
-        anim.currentTime = progress * (setW / SPEED) * 1000;
-        if (!canRun()) anim.pause();
-      };
-      /* keep the native scroll inside the middle copy; the jump is invisible because the copies match */
-      const rewrap = () => {
-        if (galPinned || !setW || touching) return;
-        const x = galView.scrollLeft;
-        if (x >= setW * 1.5) galView.scrollLeft = x - setW;
-        else if (x < setW * 0.5) galView.scrollLeft = x + setW;
-      };
-      const pause = () => { clearTimeout(resumeT); anim?.pause(); };
-      const resume = (wait = 2000) => {
-        clearTimeout(resumeT);
-        resumeT = setTimeout(() => { if (canRun()) anim.play(); }, wait);
-      };
-      galView.addEventListener('touchstart', () => { touching = true; pause(); }, { passive: true });
-      galView.addEventListener('touchend', () => { touching = false; resume(); }, { passive: true });
-      galView.addEventListener('touchcancel', () => { touching = false; resume(); }, { passive: true });
-      galView.addEventListener('wheel', () => { pause(); resume(); }, { passive: true });
-      galView.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') pause(); });
-      galView.addEventListener('pointerup', (e) => { if (e.pointerType === 'mouse') resume(); });
-      galView.addEventListener('focusin', pause);
-      galView.addEventListener('focusout', () => resume());
-      let settle = 0;
-      galView.addEventListener('scroll', () => { clearTimeout(settle); settle = setTimeout(rewrap, 140); }, { passive: true });
-      new IntersectionObserver(([e]) => {
-        seen = e.isIntersecting;
-        if (seen) resume(400); else pause();
-      }).observe(galView);
-      loopMeasure();
-      addEventListener('resize', loopMeasure);
-      wide.addEventListener?.('change', loopMeasure);
-      addEventListener('load', loopMeasure);
-    }
-
-    /* keyboard: focusing the CTA scrolls the page to the spot where it is on screen */
-    galTrack.addEventListener('focusin', (e) => {
-      if (!galPinned || !galDist) return;
-      const el = e.target.closest('.gal__item, .gal__cta');
-      if (!el) return;
-      galView.scrollLeft = 0;
-      const x = el.offsetLeft - (galVW - el.offsetWidth) / 2;
-      const p = Math.min(1, Math.max(0, x / galDist));
-      galX = p * galDist;
-      scrollTo({ top: gal.getBoundingClientRect().top + scrollY + p * galDist, behavior: 'instant' });
-    });
-  }
-
-  if (reduce) return;
-
-  /* kinetic bands: constant drift, accelerated by scroll velocity, opposite directions */
-  const bands = [...document.querySelectorAll('[data-band]')].map((el) => {
-    el.innerHTML += el.innerHTML; /* duplicate for a seamless loop */
-    return { el, dir: parseFloat(el.dataset.speed) || 1, x: 0, half: 0, marks: el.querySelectorAll('.band__mark') };
-  });
-  const bandWrap = document.querySelector('.band');
-  const fill = document.querySelector('[data-steps-fill]');
-  const steps = document.querySelector('.steps__list');
-  const heroImg = document.querySelector('.hero__video, .hero__media img');
-  /* hero video: honour reduced motion and data saver by holding the poster frame */
-  const heroVid = document.querySelector('[data-hero-video]');
-  if (heroVid && (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData)) {
-    heroVid.removeAttribute('autoplay'); heroVid.pause(); heroVid.preload = 'none';
-  }
-
-  let lastY = scrollY, vel = 0, heroY = scrollY, lastP = -1;
-  /* hero parallax only on wide, fine-pointer screens: on phones it costs frames and fights touch scrolling */
-  const heroPara = matchMedia('(min-width: 900px) and (pointer: fine)').matches;
-  let heroCap = 0;
-  const heroCapMeasure = () => { heroCap = heroImg ? Math.max(0, -heroImg.offsetTop) * 0.9 : 0; };
-  heroCapMeasure(); addEventListener('resize', heroCapMeasure);
-  const measure = () => bands.forEach((b) => { b.half = b.el.scrollWidth / 2; });
-  measure();
-  addEventListener('resize', measure);
-  document.fonts?.ready.then(measure);
-
-  const near = (r) => r.bottom > -100 && r.top < innerHeight + 100;
-
-  const tick = () => {
-    /* ---- read phase: every layout read happens here, before any write ---- */
-    const y = scrollY, vh = innerHeight;
-    const hit = revealRead();
-    const bandOn = bandWrap ? near(bandWrap.getBoundingClientRect()) : false;
-    const gr = galPinned && galDist ? gal.getBoundingClientRect() : null;
-    const sr = fill && steps ? steps.getBoundingClientRect() : null;
-
-    /* ---- write phase ---- */
-    revealWrite(hit);
-    vel += ((y - lastY) - vel) * 0.12;
-    lastY = y;
-
-    if (bandOn) {
-      const boost = Math.min(Math.abs(vel) * 0.35, 14);
-      bands.forEach((b) => {
-        if (!b.half) return;
-        b.x -= (0.6 + boost) * b.dir;
-        if (b.x <= -b.half) b.x += b.half;
-        if (b.x > 0) b.x -= b.half;
-        b.el.style.transform = `translate3d(${b.x.toFixed(1)}px,0,0)`;
-        const rot = `rotate(${((-b.x * 0.35) % 360).toFixed(1)}deg)`;
-        b.marks.forEach((m) => { m.style.transform = rot; });
-      });
-    }
-
-    /* hero parallax, eased so wheel steps glide instead of jump */
-    if (heroImg && heroPara && y < vh * 1.3) {
-      heroY += (y - heroY) * 0.14;
-      /* capped by the media's top overflow so a fast flick up never opens a gap above the video */
-      const shift = Math.min(heroY * 0.18, heroCap);
-      heroImg.style.transform = `translate3d(0,${shift.toFixed(1)}px,0) scale(1.04)`;
-    } else heroY = Math.min(y, vh * 1.3);
-
-    /* gallery: eased horizontal travel with per-photo parallax */
-    if (gr && gr.bottom > 0 && gr.top < vh) {
-      const target = Math.min(1, Math.max(0, -gr.top / galDist)) * galDist;
-      galX += (target - galX) * 0.12;
-      if (Math.abs(target - galX) < 0.2) galX = target;
-      galTrack.style.transform = `translate3d(${(-galX).toFixed(1)}px,0,0)`;
-      galImgs.forEach((img, i) => {
-        if (!img) return;
-        /* -1..1, clamped so the shift never exceeds the image's 8% overhang */
-        const off = Math.max(-1, Math.min(1, (galGeo[i] - galX - galVW / 2) / galVW));
-        img.style.transform = `translate3d(${(off * -5).toFixed(2)}%,0,0)`;
-      });
-    }
-
-    if (sr) {
-      const p = Math.min(1, Math.max(0, (vh * 0.85 - sr.top) / (sr.height + vh * 0.35)));
-      if (Math.abs(p - lastP) > 0.001) { fill.style.setProperty('--p', p.toFixed(3)); lastP = p; }
-    }
-    requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
-})();
+$$('[data-year]').forEach((el) => (el.textContent = new Date().getFullYear()));

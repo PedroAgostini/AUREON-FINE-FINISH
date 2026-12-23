@@ -75,6 +75,8 @@ ServerSignature Off
   RewriteRule ^(card|links|contact-card|cartao)/?$ /redirect [R=301,L,NC]
   RewriteRule ^(terms-of-use|terms-and-conditions)/?$ /terms [R=301,L,NC]
   RewriteRule ^privacy-policy/?$ /privacy [R=301,L,NC]
+  # the v2 proposal is now the home page
+  RewriteRule ^v2(/.*)?$ / [R=301,L,NC]
 </IfModule>
 
 ErrorDocument 403 /404.html
@@ -97,8 +99,9 @@ ErrorDocument 404 /404.html
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
   Header always set Cross-Origin-Opener-Policy "same-origin"
-  # Map tiles, fonts and sprites: tiles.openfreemap.org. Form: api.web3forms.com. MapLibre runs its worker from a blob.
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org; font-src 'self' data:; connect-src 'self' https://api.web3forms.com https://tiles.openfreemap.org; worker-src 'self' blob:; child-src blob:; media-src 'self'; frame-ancestors 'self'; form-action 'self' https://api.web3forms.com; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+  # Google Maps embed beside the estimate form (frame-src). Form: api.web3forms.com.
+  # GSAP, Lenis and three.js are served from js/vendor on this domain.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.web3forms.com; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; media-src 'self'; frame-ancestors 'self'; form-action 'self' https://api.web3forms.com; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
   Header unset X-Powered-By
 
   # /clean-cache: the browser drops everything it stored for this site

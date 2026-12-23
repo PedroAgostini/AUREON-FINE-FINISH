@@ -47,7 +47,8 @@ HTML, CSS e JavaScript puros. Sem framework, sem dependências de npm, sem etapa
 - **Hero em vídeo** montado com fotos reais do cliente, em 1080p e 720p, com poster em WebP.
 - **Reviews reais do Google**, sem texto inventado, com link para o perfil.
 - **Galeria** só com fotos de obras do cliente, convertidas para WebP.
-- **Mapa real** com MapLibre GL e tiles do OpenFreeMap, sem chave de API.
+- **Mapa do Google** incorporado ao lado do formulário, sem chave de API.
+- **Animações** com GSAP, ScrollTrigger e Lenis, e a marca em 3D com three.js, todos servidos do próprio domínio.
 - **Formulário em 3 etapas** enviado pelo Web3Forms, com camada própria de antispam.
 - **Cartão de visitas digital** em `/redirect`, com vCard para salvar o contato.
 - **Páginas legais** (Privacy Policy e Terms of Use) e uma 404 no mesmo visual.
@@ -93,18 +94,20 @@ O formulário passa por `js/antispam.js` antes de enviar:
 ├── clean-cache.html      Limpa o cache do visitante → /clean-cache
 ├── aureon.vcf            Contato para salvar no celular
 ├── css/
-│   ├── styles.css        Estilos do site
+│   ├── home.css          Estilos da página principal
+│   ├── styles.css        Base das páginas internas
 │   └── pages.css         Estilos das páginas internas
 ├── js/
-│   ├── main.js           Intro, navegação, reviews, mapa e formulário
+│   ├── main.js           Intro, rolagem, animações e formulário
+│   ├── logo3d.js · service3d.js · morph-gallery.js   Marca 3D, cards e galeria
+│   ├── vendor/           GSAP, ScrollTrigger, Lenis e three.js
 │   ├── antispam.js       Filtros do formulário
 │   └── page.js           Ano, compartilhar e limpeza de cache
 ├── assets/
 │   ├── brand/            Logos, marca d'água, ícones e imagem social
 │   ├── img/              Fotos de obras em WebP
 │   ├── video/            Vídeo do hero e poster
-│   ├── fonts/            Satoshi e Bodoni Moda
-│   └── vendor/maplibre/  MapLibre GL 4.7.1
+│   └── fonts/            Satoshi, Source Serif 4 e Bodoni Moda
 ├── .htaccess             Rotas, segurança, cache e compressão
 ├── robots.txt · sitemap.xml · site.webmanifest
 └── llms.txt · humans.txt · favicon.ico
